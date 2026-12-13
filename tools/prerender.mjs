@@ -18,10 +18,13 @@ import sharp from "sharp";
 import { coverSvg } from "../src/cover.mjs";
 import { songPath, writerPath } from "../src/slug.mjs";
 import { catalogPersons, creditParts, parseCredit, personId } from "../src/credits.mjs";
-import { COLLECTIONS, collectionSongs, groupByLanguage } from "../src/collections.mjs";
+import { COLLECTIONS, collectionSongs, freeForWorship, groupByLanguage } from "../src/collections.mjs";
 
 const BUILD = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "build");
 const DEFAULT_SITE = "https://worshipcommons.org";
+// IndexNow (Bing, which ChatGPT search reads, plus Yandex and others): the key is public by design,
+// served at /<key>.txt to prove the site owns the pings tools/indexnow.mjs sends.
+export const INDEXNOW_KEY = "f7aecbc50a3c8ead2099ee95ebf7e3c4";
 
 // song language name → BCP 47. The UI LANGS map covers the nine catalog
 // languages; the rest are one-off hymns. Unknown names return "" so hreflang
@@ -53,11 +56,29 @@ const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 
 const stripChords = (chordPro) => (chordPro || "").replace(/\[[^\]]*\]/g, "");
 
+// ChordPro directives ({c: …}, {soc}, {title: …}) are layout, not words to sing
+const isDirective = (line) => /^\{[^}]*\}$/.test(line);
+
+// stanzas keep their chords; callers strip them for plain lyrics
 function stanzas(chordPro) {
-  return stripChords(chordPro).split(/\n\s*\n/).map(block => {
-    const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
-    return { label: lines[0] || "", lines: lines.slice(1) };
+  return (chordPro || "").split(/\n\s*\n/).map(block => {
+    const lines = block.split("\n").map(l => l.trim()).filter(l => l && !isDirective(l));
+    return { label: stripChords(lines[0] || ""), lines: lines.slice(1) };
   }).filter(s => s.lines.length > 0);
+}
+
+// "[G]Amazing grace! how [C]sweet" → chord line over lyric line, as a printed chart reads
+export function chordOverLyric(line) {
+  let chords = "";
+  let lyric = "";
+  for (const part of line.split(/(\[[^\]]*\])/)) {
+    const m = part.match(/^\[([^\]]*)\]$/);
+    if (!m) { lyric += part; continue; }
+    if (chords.length > lyric.length) lyric = lyric.padEnd(chords.length, " ");
+    chords = chords.padEnd(lyric.length, " ") + m[1] + " ";
+  }
+  chords = chords.trimEnd();
+  return chords ? `${chords}\n${lyric.trimEnd()}` : lyric;
 }
 
 const songUrl = (site, song) => `${site}${songPath(song)}/`;
@@ -111,7 +132,40 @@ export function page(shell, { title, description, canonical, ogImage, ogImageAlt
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 }
 
-export function songBody(song, persons = []) {
+const byRank = (a, b) => (Number(b.rank) || 0) - (Number(a.rank) || 0) || String(a.title).localeCompare(String(b.title));
+const songLinks = (list) => list.map(s => `<a href="${songPath(s)}/">${esc(s.title)}</a>`).join(" · ");
+
+// The plain question a worship leader (or an assistant answering one) asks about a song.
+// Only songs the no-CCLI collection already vouches for get a yes.
+export function usageAnswer(song) {
+  if (song.license === "PD") {
+    return `Can my church use ${song.title} without a CCLI license? Yes. ${song.title}${song.year ? ` (${song.year})` : ""} is in the public domain in the United States, so a church may sing, print, project, record, and stream it with no license, fee, or CCLI report. Other countries may differ.`;
+  }
+  if (freeForWorship(song)) {
+    return `Can my church use ${song.title} without a CCLI license? Yes, for worship. ${song.writer} shares it through WorshipCommons, so a church may sing, print, project, and stream it in its services with no fee or CCLI report. The writer keeps commercial rights; the license named on this page gives the full terms.`;
+  }
+  return "";
+}
+
+// Links a crawler can follow from one song to the next: the same song in other languages,
+// more by the same writer, the collections it belongs to, and songs on the same theme.
+export function relatedSongs(song, songs = [], persons = []) {
+  if (!songs.length) return { family: [], byWriter: [], collections: [], theme: [] };
+  const familyId = song.parentSongId || song.id;
+  const family = songs.filter(s => s.id !== song.id && (s.parentSongId || s.id) === familyId).sort((a, b) => String(a.language).localeCompare(String(b.language)));
+  const seen = new Set([song.id, ...family.map(s => s.id)]);
+  const credited = new Set(parseCredit(song.writer).map(c => personId(c.name)));
+  const byWriter = persons.filter(p => credited.has(p.id)).flatMap(p => p.songs.map(x => x.song))
+    .filter(s => !seen.has(s.id) && seen.add(s.id)).sort(byRank).slice(0, 8);
+  const collections = COLLECTIONS.filter(c => collectionSongs(c, songs).some(s => s.id === song.id));
+  const firstTheme = String(song.themes || "").split(/[,;]/)[0].trim();
+  const theme = !firstTheme ? [] : songs
+    .filter(s => !seen.has(s.id) && s.language === song.language && String(s.themes || "").split(/[,;]/).map(t => t.trim()).includes(firstTheme))
+    .sort(byRank).slice(0, 8);
+  return { family, byWriter, collections, theme, firstTheme };
+}
+
+export function songBody(song, persons = [], songs = []) {
   const parts = [
     `<main style="max-width:700px;margin:0 auto;padding:40px 24px;font-family:Georgia,serif">`,
     `<p><a href="/songs/">← All songs</a></p>`,
@@ -119,13 +173,24 @@ export function songBody(song, persons = []) {
     `<p>By ${creditHtml(song, persons)} · ${esc(song.year)}</p>`,
     `<p>Key of ${esc(song.songKey)} · ${esc(song.bpm)} BPM · ${esc(song.timeSignature)} · ${esc(song.themes)}${song.scripture ? ` · ${esc(song.scripture)}` : ""}</p>`
   ];
-  for (const st of stanzas(song.chordPro)) {
+  const sts = stanzas(song.chordPro);
+  if (sts.some(st => st.lines.some(l => /\[[^\]]+\]/.test(l)))) parts.push(`<p>Chord chart in the key of ${esc(song.songKey)}. Open the song to transpose it, print it, or put the lyrics on a screen.</p>`);
+  for (const st of sts) {
     parts.push(`<section><h2 style="font-size:14px;text-transform:uppercase">${esc(st.label)}</h2>`);
-    parts.push(`<p>${st.lines.map(esc).join("<br>")}</p></section>`);
+    parts.push(st.lines.some(l => /\[[^\]]+\]/.test(l))
+      ? `<pre style="font-family:monospace;white-space:pre-wrap">${esc(st.lines.map(chordOverLyric).join("\n"))}</pre></section>`
+      : `<p>${st.lines.map(stripChords).map(esc).join("<br>")}</p></section>`);
   }
   parts.push(song.license === "PD"
     ? `<p>${esc("Public domain in the United States (best-effort). Free for every use, including commercial — no license needed. Other countries may differ.")}</p>`
     : `<p>© ${esc(song.year)} ${esc(song.writer)} · Shared through WorshipCommons — free for worship everywhere, always.</p>`);
+  const answer = usageAnswer(song);
+  if (answer) parts.push(`<p>${esc(answer)}</p>`);
+  const rel = relatedSongs(song, songs, persons);
+  if (rel.family.length) parts.push(`<p>In other languages: ${rel.family.map(s => `<a href="${songPath(s)}/">${esc(s.title)}</a> (${esc(s.language)})`).join(" · ")}</p>`);
+  if (rel.byWriter.length) parts.push(`<p>More by these writers: ${songLinks(rel.byWriter)}</p>`);
+  if (rel.theme.length) parts.push(`<p>More ${esc(rel.firstTheme.toLowerCase())} songs: ${songLinks(rel.theme)}</p>`);
+  if (rel.collections.length) parts.push(`<p>Found in: ${rel.collections.map(c => `<a href="${c.path}/">${esc(c.h1)}</a>`).join(" · ")}</p>`);
   parts.push(`</main>`);
   return parts.join("\n");
 }
@@ -186,7 +251,7 @@ export function songPage(shell, song, songs, site = DEFAULT_SITE) {
     keywords: song.themes,
     isAccessibleForFree: true,
     license: song.license === "PD" ? "https://creativecommons.org/publicdomain/mark/1.0/" : `${site}/license/`,
-    lyrics: { "@type": "CreativeWork", text: stripChords(song.chordPro) }
+    lyrics: { "@type": "CreativeWork", text: stripChords(song.chordPro).split("\n").filter(l => !isDirective(l.trim())).join("\n") }
   };
   if (parent) jsonLd.translationOfWork = work(parent);
   if (translations.length) jsonLd.workTranslation = translations.map(work);
@@ -207,7 +272,7 @@ export function songPage(shell, song, songs, site = DEFAULT_SITE) {
     ogImageAlt: `${song.title} — ${song.writer}`,
     ogType: "music.song",
     jsonLd: [jsonLd, breadcrumb],
-    body: songBody(song, persons),
+    body: songBody(song, persons, songs),
     alternates: songAlternates(song, songs, site),
     site
   });
@@ -445,7 +510,9 @@ const HOME_TITLE = "WorshipCommons — Worship music, set free";
 const HOME_DESCRIPTION = "An open library of worship music your church can sing free — public domain hymns and writer-shared songs with chord charts, lyrics, transposition, and audio.";
 const HOME_SOCIAL = "Free worship songs for your church: chord charts, lyrics, any key. Public domain hymns and writer-shared songs.";
 
-export function homeBody() {
+export function homeBody(songs = []) {
+  const popular = songs.filter(s => !s.demoted).sort(byRank).slice(0, 24);
+  const newest = songs.filter(s => !s.demoted && lastmod(s)).sort((a, b) => lastmod(b).localeCompare(lastmod(a)) || byRank(a, b)).slice(0, 12);
   return `<main style="max-width:700px;margin:0 auto;padding:40px 24px">
 <p>Freely given. Freely shared.</p>
 <h1>Great music. For every church.</h1>
@@ -458,12 +525,14 @@ export function homeBody() {
 <h2>Everything you need to lead the song.</h2>
 <ul><li>Chord charts in your key</li><li>Sheet music &amp; lyrics</li><li>Tracks for rehearsal &amp; worship</li></ul>
 <p>A growing library of freely shared worship music. Writers keep every commercial right.</p>
+${popular.length ? `<h2>Popular songs</h2><p>${songLinks(popular)}</p>` : ""}
+${newest.length ? `<h2>Just added</h2><p>${songLinks(newest)}</p>` : ""}
 <p><a href="/mission/">Meet WorshipCommons →</a> · <a href="/call-for-songs/">Release a song →</a> · <a href="/songs/">Explore the library →</a></p>
 <p><a href="https://churchapps.org/">A service of ChurchApps</a></p>
 </main>`;
 }
 
-export function homePage(shell, site = DEFAULT_SITE) {
+export function homePage(shell, site = DEFAULT_SITE, songs = []) {
   const canonical = `${site}/`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -498,7 +567,7 @@ export function homePage(shell, site = DEFAULT_SITE) {
     ogImage: `${site}/og/site.png`,
     ogImageAlt: HOME_TITLE,
     jsonLd,
-    body: homeBody(),
+    body: homeBody(songs),
     site
   });
 }
@@ -732,8 +801,8 @@ export function writeGatedPages(root, shell, site = DEFAULT_SITE) {
   for (const p of gatedPages(site)) writeRoute(root, p.slug, page(shell, { ...p, site }));
 }
 
-export function writeHomePage(root, shell, site = DEFAULT_SITE) {
-  fs.writeFileSync(path.join(root, "index.html"), homePage(shell, site));
+export function writeHomePage(root, shell, site = DEFAULT_SITE, songs = []) {
+  fs.writeFileSync(path.join(root, "index.html"), homePage(shell, site, songs));
 }
 
 async function run() {
@@ -744,7 +813,7 @@ async function run() {
 
   const songs = [];
   for (let i = 0; i < summaries.length; i += 8) {
-    songs.push(...await Promise.all(summaries.slice(i, i + 8).map(s => fetchJson(`${API}/songs/${s.id}`))));
+    songs.push(...await Promise.all(summaries.slice(i, i + 8).map(async s => ({ ...s, ...await fetchJson(`${API}/songs/${s.id}`) }))));
   }
 
   const ogDir = path.join(BUILD, "og");
@@ -778,12 +847,13 @@ async function run() {
   fs.writeFileSync(path.join(BUILD, "spa.html"), spaFallbackPage(shell));
   writeGatedPages(BUILD, shell, SITE);
   // last: index.html is both the homepage and the SPA fallback shell the other pages were stamped from
-  writeHomePage(BUILD, shell, SITE);
+  writeHomePage(BUILD, shell, SITE, songs);
 
   fs.writeFileSync(path.join(BUILD, "sitemap.xml"), sitemapXml(songs, SITE));
   fs.writeFileSync(path.join(BUILD, "robots.txt"), robotsTxt(SITE));
   fs.writeFileSync(path.join(BUILD, "feed.xml"), feedXml(songs, SITE));
   fs.writeFileSync(path.join(BUILD, "llms.txt"), llmsTxt(songs, SITE, true));
+  fs.writeFileSync(path.join(BUILD, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
 
   const persons = personsOf(songs);
   console.log(`Prerendered homepage, ${songs.length} song pages (+ id redirects), ${persons.length} writer pages (${persons.filter(p => p.indexable).length} indexed), ${writerGroups(songs).length} legacy credit URLs, ${COLLECTIONS.length} collections, account shells, /songs, /mission, /license, /terms, /upload, /new, /call-for-songs, /report, spa.html, sitemap.xml, feed.xml, robots.txt, llms.txt (${SITE})`);
