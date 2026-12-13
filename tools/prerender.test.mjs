@@ -431,3 +431,30 @@ test("slugged paths round-trip through idOf", () => {
   assert.equal(writerPath("71c9ff4e9f8", "John Newton"), "/writers/john-newton-71c9ff4e9f8");
   assert.equal(idOf("john-newton-71c9ff4e9f8"), "71c9ff4e9f8");
 });
+
+test("song pages carry the chord chart, a usage answer, and links to related songs", () => {
+  const song = { ...SONGS[0], chordPro: "Verse 1\n{c: Vers 1}\n[G]Rock of ages, [C]cleft for [D]me\nlet me hide myself in thee" };
+  const more = { ...SONGS[0], id: "JustAsIAm01", title: "Just As I Am", writer: "Augustus Toplady", themes: "Grace", rank: 5 };
+  const songs = [song, SONGS[1], SONGS[2], more];
+  const body = songBody(song, personsOf(songs), songs);
+  assert.match(body, /<pre[^>]*>G {13}C {9}D\nRock of ages, cleft for me\nlet me hide myself in thee<\/pre>/);
+  assert.doesNotMatch(body, /\{c:/);
+  assert.match(body, /Can my church use Rock of Ages without a CCLI license\? Yes\./);
+  assert.match(body, /In other languages: <a href="\/songs\/roca-de-la-eternidad-RocaEtern01\/">Roca de la Eternidad<\/a> \(Spanish\)/);
+  assert.match(body, /More by these writers: <a href="\/songs\/just-as-i-am-JustAsIAm01\/">Just As I Am<\/a>/);
+  const ld = jsonLdOf(songPage(shell, song, songs, SITE));
+  assert.doesNotMatch(ld.lyrics.text, /\[G\]|\{c:/);
+});
+
+test("a song with no chords keeps plain lyric paragraphs and no chord-chart line", () => {
+  const body = songBody({ ...SONGS[0], chordPro: "Verse 1\nRock of ages\ncleft for me" });
+  assert.match(body, /<p>Rock of ages<br>cleft for me<\/p>/);
+  assert.doesNotMatch(body, /Chord chart in the key/);
+});
+
+test("homepage links popular and new songs so crawlers reach them from the most-crawled page", () => {
+  const html = homePage(shell, SITE, SONGS.map((s, i) => ({ ...s, rank: 10 - i })));
+  assert.match(html, /<h2>Popular songs<\/h2><p><a href="\/songs\/rock-of-ages-RockOfAges1\/">Rock of Ages<\/a>/);
+  assert.match(html, /<h2>Just added<\/h2>/);
+  assert.doesNotMatch(homePage(shell, SITE), /Popular songs/);
+});
