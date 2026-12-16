@@ -2,11 +2,13 @@ import { test, expect } from "@playwright/test";
 import { songIdByTitle } from "./helpers/api";
 
 test("hovering a chord shows guitar and piano diagrams for the shape being played", async ({ page, request }) => {
-  await page.goto(`/songs/${await songIdByTitle(request, "Amazing Grace")}`);
+  await page.goto(`/songs/amazing-grace-${await songIdByTitle(request, "Amazing Grace")}`);
   const pop = page.getByTestId("chord-pop");
   await expect(pop).toHaveCount(0);
 
   const d7 = page.locator(".stanza .seg .c", { hasText: /^D$/ }).first();
+  // Position the chord before moving the pointer so scrolling cannot dismiss the tooltip.
+  await d7.evaluate((chord) => chord.scrollIntoView({ block: "center", behavior: "instant" }));
   await d7.hover();
   await expect(pop).toBeVisible();
   await expect(pop.locator(".cd-col b")).toHaveText(["D", "D"]);
@@ -19,7 +21,9 @@ test("hovering a chord shows guitar and piano diagrams for the shape being playe
 
   // capo 2 in G: the written D becomes a C shape on guitar; the piano still sounds D
   await page.selectOption("#capo", "2");
-  await page.locator(".stanza .seg .c", { hasText: /^C$/ }).first().hover();
+  const c = page.locator(".stanza .seg .c", { hasText: /^C$/ }).first();
+  await c.evaluate((chord) => chord.scrollIntoView({ block: "center", behavior: "instant" }));
+  await c.hover();
   await expect(pop.locator(".cd-col b")).toHaveText(["C", "D"]);
 
   // keyboard users get it on focus too
