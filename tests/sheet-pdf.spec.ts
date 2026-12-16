@@ -43,6 +43,7 @@ test.describe.serial("sheet pdf viewer", () => {
     const plain = await songWithoutSheetPdf(request);
     await page.goto(`/songs/${plain.id}`);
     await expect(page.getByRole("heading", { name: plain.title })).toBeVisible();
+    await page.getByTestId("tab-sheet").click();
     await expect(page.getByTestId("sheet-pdf-card")).toHaveCount(0);
   });
 });

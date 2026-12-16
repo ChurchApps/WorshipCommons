@@ -19,13 +19,15 @@ const ROUTES: { path: string; heading: string }[] = [
   { path: "/songs/", heading: "Find what your church will sing" }
 ];
 
-test("public SPA routes render instead of Page not found, with or without a trailing slash", async ({ page }) => {
-  for (const { path, heading } of ROUTES) {
+for (const { path, heading } of ROUTES) {
+  test(`public SPA route renders ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 }), path).toContainText(heading);
-    await expect(page.getByText("Page not found."), path).toHaveCount(0);
-  }
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
+    await expect(page.getByText("Page not found.")).toHaveCount(0);
+  });
+}
 
+test("the mission and license links navigate through the SPA", async ({ page }) => {
   await page.goto("/");
   await page.locator(".nav").getByRole("link", { name: "Our Mission" }).click();
   await expect(page).toHaveURL(/\/mission\/?$/);
