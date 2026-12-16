@@ -48,6 +48,7 @@ test.describe("theme vocabulary", () => {
 
   test("the submit form offers the vocabulary and no free-text themes", async ({ page }) => {
     await page.goto("/upload");
+    await page.getByTestId("more-themes").click();
     const chips = page.getByTestId("theme-chips");
     await expect(chips.getByRole("button", { name: "Sending", exact: true })).toBeVisible();
     await expect(chips.getByRole("button", { name: "Kids", exact: true })).toBeVisible();

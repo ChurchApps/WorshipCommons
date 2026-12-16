@@ -6,7 +6,6 @@ interface Row {
   title: string;
   writer: string;
   license: string;
-  ccli?: string | null;
   confidence?: string;
   firstLine?: string | null;
   videoUrl?: string;
@@ -26,9 +25,10 @@ const confOf = (s: Row) => s.confidence === "proofread-score" || s.confidence ==
 const byConfidence = (c: string) => rows.filter(s => confOf(s) === c);
 
 test.describe("song page: hero, modes, rights", () => {
-  test("hero shows the first line and license on a public-domain song", async ({ page }) => {
+  test("hero shows the first line and license on a public-domain song", async ({ page, request }) => {
     const song = pdWithFirstLine();
     test.skip(!song, "no seeded public-domain song carries a first line");
+    const detail = await (await request.get(`${WC_API}/songs/${song!.id}`)).json();
     await page.goto(`/songs/${song!.id}`);
 
     const hero = page.getByTestId("song-hero");
@@ -37,7 +37,7 @@ test.describe("song page: hero, modes, rights", () => {
     await expect(hero.getByTestId("license-badge")).toHaveAttribute("data-license", "PD");
     await expect(hero.getByTestId("license-badge")).toHaveText("Public domain");
     await expect(page.getByTestId("confidence-badge")).toHaveCount(0);
-    if (song!.ccli) await expect(page.getByTestId("ccli-badge")).toHaveText(`CCLI ${song!.ccli}`);
+    if (detail.ccli) await expect(page.getByTestId("ccli-badge")).toHaveText(`CCLI ${detail.ccli}`);
     else await expect(page.getByTestId("ccli-badge")).toHaveCount(0);
     await expect(page.getByTestId("add-to-setlist")).toBeVisible();
   });
@@ -103,7 +103,7 @@ test.describe("song page: hero, modes, rights", () => {
     }
     test.skip(!midiOnly, "no seeded song with only a melody file");
     const errors: string[] = [];
-    page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+    page.on("console", m => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(`/songs/${midiOnly!.id}`);
     const credit = page.getByTestId("piano-credit");

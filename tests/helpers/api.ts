@@ -5,7 +5,7 @@ export const WC_API = CORE_API + "/commons";
 export const CONTENT = CORE_API + "/content/commons";
 
 /** A row of GET /songs, with the fields specs filter on. */
-export interface SongRow { id: string; title: string; language?: string; license?: string; parentSongId?: string; fileUrls?: Record<string, string>; publishedAt?: string; createdAt?: string }
+export interface SongRow { id: string; title: string; language?: string; license?: string; parentSongId?: string; hasMidi?: boolean; hasCover?: boolean; fileUrls?: Record<string, string>; publishedAt?: string; createdAt?: string }
 /** A row of the admin queue or /submissions/mine. */
 export interface SubmissionRow { id: string; assetId?: string; assetName?: string }
 /** A file on an admin submission detail. */
@@ -29,12 +29,17 @@ export async function songIdByTitle(request: APIRequestContext, title: string): 
 
 /** An English seed song with melody + art but no sheet PDF — the harvest keeps adding PDFs to the famous hymns, so specs pick one instead of naming it. */
 export async function songWithoutSheetPdf(request: APIRequestContext): Promise<{ id: string; title: string; slug: string }> {
-  const list = await (await request.get(`${WC_API}/songs`)).json();
-  const song = list.find((s: SongRow) => s.language === "English" && s.fileUrls?.midi && !s.fileUrls?.sheetPdf && (s.fileUrls?.art || s.fileUrls?.cover) && s.title === "Rock of Ages")
-    || list.find((s: SongRow) => s.language === "English" && s.fileUrls?.midi && !s.fileUrls?.sheetPdf && (s.fileUrls?.art || s.fileUrls?.cover));
-  if (!song) throw new Error("No seed song without a sheet PDF");
-  const slug = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  return { id: song.id, title: song.title, slug };
+  const list: SongRow[] = await ok(await request.get(`${WC_API}/songs`), "song catalog");
+  const candidates = list.filter((song) => song.language === "English" && song.hasMidi && song.hasCover);
+  const preferred = candidates.find((song) => song.title === "Rock of Ages");
+  for (const song of preferred ? [preferred, ...candidates.filter((candidate) => candidate !== preferred)] : candidates) {
+    const detail = await ok(await request.get(`${WC_API}/songs/${song.id}`), `song ${song.id}`);
+    if (detail.fileUrls.midi && !detail.fileUrls.sheetPdf) {
+      const slug = song.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      return { id: song.id, title: song.title, slug };
+    }
+  }
+  throw new Error("No seed song without a sheet PDF");
 }
 
 export async function userJwt(request: APIRequestContext): Promise<string> {

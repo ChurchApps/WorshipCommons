@@ -1,11 +1,8 @@
 import { test, expect, Page } from "@playwright/test";
-import { execSync } from "child_process";
 import { songIdByTitle, WC_API } from "./helpers/api";
+import { zipNames, zipRead } from "./helpers/zip";
 
-// bsdtar reads zips on Windows, macOS, and Linux; Git Bash's GNU tar does not, so name it by path on Windows
-const TAR = process.platform === "win32" ? "C:/Windows/System32/tar.exe" : "tar";
-const zipNames = (file: string) => execSync(`"${TAR}" -tf "${file}"`).toString().trim().split(/\r?\n/).sort();
-const zipRead = (file: string, name: string) => execSync(`"${TAR}" -xOf "${file}" "${name}"`).toString();
+const zipText = (file: string, name: string) => zipRead(file, name).toString();
 
 // Setlists live in localStorage, and every test starts from the shared storage state, so the tests after the
 // first seed their own set straight into the store instead of clicking through the song page again.
@@ -137,12 +134,12 @@ test.describe("setlists", () => {
     expect(names).toContain("LICENSE.txt");
     expect(names.filter(n => n.endsWith("/slides.json"))).toHaveLength(2);
     expect(names.some(n => /^01-amazing-grace\/chart\.G\.cho$/.test(n))).toBe(true);
-    expect(zipRead(file, "LICENSE.txt")).toContain("Public domain");
-    expect(zipRead(file, "LICENSE.txt")).toContain("Be Thou My Vision");
-    const slides = JSON.parse(zipRead(file, "01-amazing-grace/slides.json"));
+    expect(zipText(file, "LICENSE.txt")).toContain("Public domain");
+    expect(zipText(file, "LICENSE.txt")).toContain("Be Thou My Vision");
+    const slides = JSON.parse(zipText(file, "01-amazing-grace/slides.json"));
     expect(slides.title).toBe("Amazing Grace");
     expect(slides.slides.length).toBeGreaterThan(0);
-    expect(zipRead(file, "01-amazing-grace/chart.G.cho")).toContain("[G]");
+    expect(zipText(file, "01-amazing-grace/chart.G.cho")).toContain("[G]");
 
     await stubClipboard(page);
     await page.getByTestId("copy-chordpro").click();
@@ -167,13 +164,13 @@ test.describe("setlists", () => {
     const [excluded] = await Promise.all([page.waitForEvent("download"), page.getByTestId("house-pack").click()]);
     const without = zipNames(await excluded.path());
     expect(without.filter(n => n.endsWith("/slides.json"))).toHaveLength(1);
-    expect(zipRead(await excluded.path(), "LICENSE.txt")).not.toContain(sa.title);
+    expect(zipText(await excluded.path(), "LICENSE.txt")).not.toContain(sa.title);
 
     await page.getByTestId("share-alike").check();
     await expect(page.getByTestId("share-alike")).toBeChecked();
     const [included] = await Promise.all([page.waitForEvent("download"), page.getByTestId("house-pack").click()]);
     const withSa = zipNames(await included.path());
     expect(withSa.filter(n => n.endsWith("/slides.json"))).toHaveLength(2);
-    expect(zipRead(await included.path(), "LICENSE.txt")).toContain(sa.title);
+    expect(zipText(await included.path(), "LICENSE.txt")).toContain(sa.title);
   });
 });
