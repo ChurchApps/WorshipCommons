@@ -515,8 +515,8 @@ export function homeBody(songs = []) {
   const newest = songs.filter(s => !s.demoted && lastmod(s)).sort((a, b) => lastmod(b).localeCompare(lastmod(a)) || byRank(a, b)).slice(0, 12);
   return `<main style="max-width:700px;margin:0 auto;padding:40px 24px">
 <p>Freely given. Freely shared.</p>
-<h1>Great music. For every church.</h1>
-<p>Discover worship songs, timeless hymns, and the resources to lead them. All freely shared with the Church.</p>
+<h1>Worship music, set free.</h1>
+<p>Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church.</p>
 <p><a href="/songs/">Find your next song →</a> · <a href="/mission/">Our Mission</a></p>
 <form action="/songs/" method="get" role="search"><input type="search" name="q" aria-label="Search songs"> <button type="submit">Search</button></form>
 <p><a href="/songs/">All Songs</a> · <a href="/songs/?start=1">Start here</a> · <a href="/hymns/">Timeless Hymns</a> · <a href="/songs/?era=modern">Modern Worship</a> · <a href="/songs/?guitar=1">Acoustic</a> · <a href="/songs/?sort=new">New Releases</a> · <a href="/songs/?theme=Kids">Kids &amp; VBS</a></p>

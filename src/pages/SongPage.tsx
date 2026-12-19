@@ -218,12 +218,13 @@ export const SongPage: React.FC = () => {
 
   useEffect(() => {
     if (song) {
-      setSelectedKey(song.songKey);
+      const key = new URLSearchParams(location.search).get("key");
+      setSelectedKey(key && /^[A-G][b#]?m?$/.test(key) && noteIndex(splitKey(key).root) >= 0 ? key : song.songKey);
       setCount(song.downloadCount);
       if (user) libraryIds().then(ids => setInLib(ids.includes(song.id)));
       else setInLib(false);
     }
-  }, [song, user]);
+  }, [song, user, location.search]);
 
   const stanzas = useMemo(() => song?.chordPro ? parseChordPro(song.chordPro) : [], [song]);
   // lyrics-only sheets have nothing to transpose — the key, capo, and chord switches only add noise
@@ -265,7 +266,7 @@ export const SongPage: React.FC = () => {
   // provenance footnote: whether CCLI needs a report
   const ccliFree = !needsCcliReport(song);
   const recordingUrl = recordingUrlOf(song);
-  const accompanimentUrl = fileUrl(song, "accompaniment");
+  const accompanimentUrl = fileUrl(song, "accompaniment") || fileUrl(song, "instrumental");
   const playLabel = playState === "loading" ? t("Loading…") : playState === "playing" ? t("Stop") : (recordingUrl || song.hasAccompaniment) ? t("Play") : t("Preview (synthesized)");
   const handlePlayPreview = async () => {
     if (playState === "playing") { stopPlayback(); return; }

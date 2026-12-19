@@ -3,7 +3,7 @@ import { WC_API } from "./helpers/api";
 
 interface SeedSong {
   title: string; writer: string; scripture: string; themes: string; firstLine?: string | null; tune?: string | null; bpm: number; year: number;
-  language: string; license: string; downloadCount: number; publishedAt?: string; createdAt?: string; fileUrls?: Record<string, string>;
+  language: string; license: string; downloadCount: number; publishedAt?: string; createdAt?: string; hasDemo?: boolean; hasStems?: boolean;
 }
 
 // expectations are computed from the live seed so the catalog can grow without breaking specs
@@ -28,10 +28,11 @@ test.describe("library", () => {
     await openLibrary(page);
     await expect(page.locator(".t-row")).toHaveCount(firstPage(songs.length));
 
-    const mostDownloaded = [...songs].sort((a, b) => b.downloadCount - a.downloadCount)[0];
+    await page.selectOption("#sort", "downloads");
+    const mostDownloaded = [...songs].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0))[0];
     await expect(page.locator(".t-row").first()).toContainText(mostDownloaded.title);
 
-    const topPd = [...songs].sort((a, b) => b.downloadCount - a.downloadCount).find(s => s.license === "PD");
+    const topPd = [...songs].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)).find(s => s.license === "PD");
     await expect(page.locator(".t-row", { hasText: topPd.title })).toBeVisible();
 
     await page.fill("#q", "amazing grace");
@@ -40,10 +41,9 @@ test.describe("library", () => {
 
   test("search narrows results and empty state appears for no matches", async ({ page }) => {
     await openLibrary(page);
-    const expected = songs.filter(s => `${s.title} ${s.writer} ${s.scripture} ${s.themes} ${s.firstLine || ""} ${s.tune || ""}`.toLowerCase().includes("amazing")).length;
     await page.fill("#q", "amazing");
-    await expect(page.locator(".t-row")).toHaveCount(expected);
-    await expect(page.locator(".t-row", { hasText: "Amazing Grace" })).toBeVisible();
+    await expect(page.locator(".t-row").first()).toContainText("Amazing Grace");
+    await expect(page.locator("#count")).not.toContainText(countText(songs.length));
 
     await page.fill("#q", "zzzz-no-song");
     await expect(page.getByText("Nothing matches yet")).toBeVisible();
@@ -71,7 +71,8 @@ test.describe("library", () => {
     const spanish = songs.filter(s => s.language === "Spanish");
     await page.getByLabel("Language", { exact: true }).selectOption("Spanish");
     await expect(page.locator(".t-row")).toHaveCount(firstPage(spanish.length));
-    await expect(page.locator(".t-row", { hasText: "Santo, Santo, Santo" })).toBeVisible();
+    const titles = new Set(spanish.map(s => s.title));
+    await expect.poll(async () => (await page.locator(".t-main > a").allTextContents()).filter(title => titles.has(title)).length).toBe(firstPage(spanish.length));
     await page.getByLabel("Language", { exact: true }).selectOption("");
 
     const pd = songs.filter(s => s.license === "PD").length;
@@ -79,13 +80,11 @@ test.describe("library", () => {
     await expect(page.locator("#count")).toContainText(countText(pd));
     await page.getByLabel(/All songs/).check();
 
-    const isAudio = (u?: string) => /\.(mp3|wav|m4a|ogg|flac)(\?|#|$)/i.test(u || "");
-    const hasStems = (s: SeedSong) => !!(s.fileUrls?.stemsZip || Object.values(s.fileUrls || {}).some(u => /\/output\/audio\/[^/?#]+\.zip(\?|#|$)/i.test(u || "")));
-    const audio = songs.filter(s => isAudio(s.fileUrls?.demoAudio) || isAudio(s.fileUrls?.master) || isAudio(s.fileUrls?.song)).length;
+    const audio = songs.filter(s => s.hasDemo).length;
     await page.getByLabel(/Has demo recording/).check();
     await expect(page.locator("#count")).toContainText(countText(audio));
 
-    const audioAndStems = songs.filter(s => (isAudio(s.fileUrls?.demoAudio) || isAudio(s.fileUrls?.master) || isAudio(s.fileUrls?.song)) && hasStems(s)).length;
+    const audioAndStems = songs.filter(s => s.hasDemo && s.hasStems).length;
     await page.getByLabel(/Has stems/).check();  // moved from Extras to the Ready to use group
     await expect(page.locator("#count")).toContainText(countText(audioAndStems));
   });
@@ -124,7 +123,8 @@ test.describe("library", () => {
     await page.getByTestId("lang-select").selectOption("es");
     const spanish = songs.filter(s => s.language === "Spanish");
     await expect(page.locator(".t-row")).toHaveCount(firstPage(spanish.length));
-    await expect(page.locator(".t-row", { hasText: "Santo, Santo, Santo" })).toBeVisible();
+    const titles = new Set(spanish.map(s => s.title));
+    await expect.poll(async () => (await page.locator(".t-main > a").allTextContents()).filter(title => titles.has(title)).length).toBe(firstPage(spanish.length));
     await expect(page.getByRole("button", { name: "Borrar todos los filtros" })).toBeVisible();
 
     await page.reload();

@@ -1,6 +1,6 @@
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { coverOf, kindOf, loadSong, loadSongs, recordingUrlOf, Song, songPath, songRecency } from "../songs";
+import { coverOf, kindOf, loadSongs, recordingUrlOf, Song, songPath, songRecency } from "../songs";
 import { published } from "./New";
 import { coverSvg } from "../cover.mjs";
 import { loadTune, TunePlayer } from "../midiPlayer";
@@ -9,6 +9,7 @@ import { useAuth } from "../auth";
 import "../styles/home.css";
 import { usePageMeta } from "../seo";
 import { useI18n, SONG_LANG } from "../i18n";
+import { encodeShare } from "../setlists";
 import { topBlock } from "../catalog";
 
 const PlayIcon: React.FC = () => <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
@@ -27,8 +28,16 @@ const CHIPS: [string, string][] = [
   ["Start here", "/songs?start=1"],
   ["Timeless Hymns", "/songs?license=PD"],
   ["Modern Worship", "/songs?era=modern"],
+  ["Songs in Spanish", "/songs/spanish-charts"],
+  ["Backing tracks", "/songs/backing-tracks"],
   ["Acoustic", "/songs?guitar=1"],
   ["New Releases", "/songs?sort=new"]
+];
+
+const selections = [
+  { name: "Grace and praise", ids: ["Z8zZ1SBRMoo", "YxPfAFYWOaG", "2F9k4IkmoHX"] },
+  { name: "Christmas carols", ids: ["e0RA7WIC3mU", "pSpS9dU7qHg", "DdnkGm4QMhD"] },
+  { name: "Gracia y testimonio", ids: ["9TNnsFzTZb4", "I81M_4JdgmK"] }
 ];
 
 export const Home: React.FC = () => {
@@ -36,7 +45,7 @@ export const Home: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  usePageMeta(t("WorshipCommons — Great music. For every church."), t("Discover worship songs, timeless hymns, and the resources to lead them. All freely shared with the Church."));
+  usePageMeta(t("WorshipCommons — Worship music, set free"), t("Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church."));
   const [songs, setSongs] = useState<Song[]>([]);
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   const [catalogAttempt, setCatalogAttempt] = useState(0);
@@ -57,22 +66,13 @@ export const Home: React.FC = () => {
   }, [catalogAttempt]);
   // newest published in the last 30 days, one per lead writer so one artist's batch doesn't fill the row
   // ponytail: 30-day window so the row disappears instead of going stale during a quiet month
-  const [fresh, setFresh] = useState<Song[]>([]);
-  useEffect(() => {
+  const fresh = useMemo(() => {
     const writers = new Set<string>();
-    const picks = songs
-      .filter(s => published(s) && !s.demoted && Date.now() - songRecency(s) < 30 * 864e5)
+    return songs
+      .filter(s => s.artUrl && published(s) && !s.demoted && Date.now() - songRecency(s) < 30 * 864e5)
       .sort((a, b) => songRecency(b) - songRecency(a))
       .filter(s => { const w = (s.writer || "").split(/,|&/)[0].trim().toLowerCase(); return !writers.has(w) && !!writers.add(w); })
-      .slice(0, 12);
-    // album art only — portraits and drawn covers don't sell "new"
-    const withArt = (list: Song[]) => list.filter(s => s.artUrl).slice(0, 4);
-    setFresh(withArt(picks));
-    // uploads keep their original file names (art.jpg, demoAudio.m4a) — only the detail record lists them
-    // ponytail: 12 detail fetches caps the search; widen if uploads without art crowd the window
-    let live = true;
-    Promise.all(picks.map(s => loadSong(s.id).then(d => d || s, () => s))).then(full => { if (live) setFresh(withArt(full)); });
-    return () => { live = false; };
+      .slice(0, 4);
   }, [songs]);
   useEffect(() => { if (user) libraryIds().then(setSaved); else setSaved([]); }, [user]);
   const stopAll = () => { audioRef.current?.pause(); tuneRef.current?.stop(); tuneRef.current = null; setPlaying(null); };
@@ -147,11 +147,18 @@ export const Home: React.FC = () => {
         <div className="wrap hero-grid">
           <div>
             <p className="eyebrow rise">{t("Freely given. Freely shared.")}</p>
-            <h1 className="rise">{t("Great music.")}<br /><em>{t("For every church.")}</em></h1>
-            <p className="lede rise rise-2">{t("Discover worship songs, timeless hymns, and the resources to lead them. All freely shared with the Church.")}</p>
+            <h1 className="rise">{t("Worship music,")}<br /><em>{t("set free.")}</em></h1>
+            <p className="lede rise rise-2">{t("Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church.")}</p>
+            <form className="search-row" onSubmit={handleSearch} role="search">
+              <label className="field">
+                <SearchIcon />
+                <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t("Search songs, lyrics, scripture, or themes…")} aria-label={t("Search songs")} />
+              </label>
+              <button className="btn btn-primary" type="submit">{t("Search")}</button>
+            </form>
             <div className="hero-ctas rise rise-2">
               <Link to="/songs" className="btn btn-primary btn-lg">{t("Find your next song →")}</Link>
-              <Link to="/mission" className="btn btn-ghost btn-lg">{t("Our Mission")}</Link>
+              <Link to="/songs/with-recordings" className="btn btn-ghost btn-lg">{t("Hear recordings")}</Link>
             </div>
             <p className="hero-proof rise rise-3">
               {catalogStatus === "error" ? (
@@ -173,13 +180,6 @@ export const Home: React.FC = () => {
       </section>
 
       <div className="wrap">
-        <form className="search-row" onSubmit={handleSearch} role="search">
-          <label className="field">
-            <SearchIcon />
-            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t("Search songs, lyrics, scripture, or themes…")} aria-label={t("Search songs")} />
-          </label>
-          <button className="btn btn-primary" type="submit">{t("Search")}</button>
-        </form>
         <div className="chips">
           {CHIPS.map(([label, to], i) => <Link key={label} className={"chip" + (i === 0 ? " on" : "")} to={to} {...(label === "Start here" ? { "data-testid": "start-here-chip" } : {})}>{t(label)}</Link>)}
           <Link className="chip" to="/songs?theme=Kids" data-testid="kids-chip">{t("Kids & VBS")}</Link>
@@ -197,6 +197,16 @@ export const Home: React.FC = () => {
         <ul className="albums" data-testid="home-top-list">
           {set.map(albumCard)}
         </ul>
+
+        <div className="chips">
+          {selections.map(({ name, ids }) => {
+            const group = ids.map(id => songs.find(s => s.id === id && s.hasChords && !s.demoted));
+            if (group.some(s => !s)) return null;
+            const items = group.map(s => ({ songId: s.id, key: s.songKey, capo: 0 }));
+            const payload = encodeShare({ id: "shared", name: t(name), items, createdAt: "", updatedAt: "" });
+            return <Link className="chip" key={name} to={`/setlists/shared/?s=${payload}`}>{t(name)} · {t("{n} songs", { n: ids.length })} →</Link>;
+          })}
+        </div>
 
         {fresh.length > 0 && (
           <>

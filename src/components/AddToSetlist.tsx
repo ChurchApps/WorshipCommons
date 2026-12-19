@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useI18n } from "../i18n";
 import type { Song } from "../songs";
 import { addToSetlist, createSetlist, removeFromSetlist, useSetlists } from "../setlists";
@@ -7,18 +7,18 @@ import "../styles/setlist.css";
 
 interface Props {
   song: Song;
+  selectedKey?: string;
 }
 
 /** The song-page picker: drop the song, in the key on screen, into any setlist in this browser. Works signed-out. */
 export const AddToSetlist: React.FC<Props> = (props) => {
   const { t } = useI18n();
   const lists = useSetlists();
-  const [params] = useSearchParams();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const box = useRef<HTMLDivElement>(null);
   // the key the page is showing wins; else the package's recommended key; else the chart's own
-  const key = params.get("key") || props.song.recommendedKey || props.song.songKey;
+  const key = props.selectedKey || props.song.recommendedKey || props.song.songKey;
   const inLists = lists.filter(l => l.items.some(i => i.songId === props.song.id));
 
   useEffect(() => {

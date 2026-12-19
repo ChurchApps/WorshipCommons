@@ -261,13 +261,15 @@ export function songFromApi(raw: ApiSong): Song {
   if (!raw.demoAudioUrl && AUDIO_EXT.test(urls.song || "")) raw.demoAudioUrl = urls.song;
   // catalog.json already names stemsZipUrl; recover when the API still keys the pack by its title-BPM filename
   if (!raw.stemsZipUrl) raw.stemsZipUrl = stemsZipUrlOf(raw);
-  if (!raw.hasAccompaniment) raw.hasAccompaniment = !!(instrumentalUrlOf(raw) || raw.stemsZipUrl);
+  if (!raw.hasAccompaniment) raw.hasAccompaniment = !!(urls.accompaniment || instrumentalUrlOf(raw) || raw.stemsZipUrl);
   if (raw.confidence === "proofread-score" || raw.confidence === "converted-from-abc") raw.confidence = "score";
   return raw as Song;
 }
 
 // list payload is summaries only — no chordPro/scriptureText; use loadSong for the full record
+let pendingList: Promise<Song[]> | undefined;
 export function clearSongCache() {
+  pendingList = undefined;
   cache = null;
   cacheAt = 0;
   songCache.clear();
@@ -275,11 +277,18 @@ export function clearSongCache() {
 
 export async function loadSongs(): Promise<Song[]> {
   if (cache && Date.now() - cacheAt < LIST_TTL_MS) return cache;
-  const songs = (await wcGet("/songs") as ApiSong[]).map(songFromApi);
-  attachListMedia(songs, contentRootFromApi(CORE_API));
-  cache = songs;
-  cacheAt = Date.now();
-  return songs;
+  if (pendingList) return pendingList;
+  const request = wcGet("/songs").then((rows: ApiSong[]) => {
+    const songs = rows.map(songFromApi);
+    attachListMedia(songs, contentRootFromApi(CORE_API));
+    if (pendingList === request) {
+      cache = songs;
+      cacheAt = Date.now();
+    }
+    return songs;
+  });
+  pendingList = request;
+  try { return await request; } finally { if (pendingList === request) pendingList = undefined; }
 }
 
 export async function loadSong(id: string): Promise<Song | null> {

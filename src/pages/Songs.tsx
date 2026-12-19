@@ -1,3 +1,4 @@
+import { fold, lyricIndex, searchIndex, searchMatches } from "../search";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Confidence, coverOf, hasDemoRecording, hasStemsPack, loadSongs, recordingUrlOf, Song, songRecency, THEMES, themeList, songPath } from "../songs";
@@ -86,7 +87,7 @@ export const Songs: React.FC = () => {
     mt: false,
     startHere: params.get("start") === "1"
   }));
-  const [sort, setSort] = useState(params.get("sort") === "new" ? "new" : params.get("sort") === "saves" ? "saves" : "downloads");
+  const [sort, setSort] = useState(params.get("sort") === "new" ? "new" : params.get("sort") === "saves" ? "saves" : params.get("sort") === "downloads" ? "downloads" : "recommended");
   const [page, setPage] = useState(1);
   // ponytail: sidebar starts open on desktop, closed on phones — one boolean, no resize listener
   const [facetsOpen, setFacetsOpen] = useState(() => window.innerWidth > 900);
@@ -113,8 +114,21 @@ export const Songs: React.FC = () => {
     }).catch(() => { if (live) setCatalogStatus("error"); });
     return () => { live = false; };
   }, [catalogAttempt]);
-  // facet counts run matches() once per song per facet value — build the search text once, not tens of thousands of times
-  const haystacks = useMemo(() => new Map(songs.map(s => [s, [s.title, s.writer, s.scripture, s.themes, s.firstLine, s.tune].join(" ").toLowerCase()])), [songs]);
+  const [lyrics, setLyrics] = useState<Map<string, string> | null>(null);
+  const [lyricsFailed, setLyricsFailed] = useState(false);
+  const query = fold(state.q);
+  const needsLyrics = query.length >= 2;
+  useEffect(() => {
+    if (!needsLyrics || lyrics) return;
+    let live = true;
+    setLyricsFailed(false);
+    const timer = setTimeout(() => {
+      lyricIndex().then(rows => { if (live) setLyrics(rows); }).catch(() => { if (live) setLyricsFailed(true); });
+    }, 200);
+    return () => { live = false; clearTimeout(timer); };
+  }, [needsLyrics, lyrics]);
+  const index = useMemo(() => searchIndex(songs), [songs]);
+  const hits = useMemo(() => searchMatches(index, lyrics, query), [index, lyrics, query]);
   useEffect(() => () => stopAll(), []);
 
   // "/" jumps to the search box, unless something else already has the keystroke
@@ -153,8 +167,7 @@ export const Songs: React.FC = () => {
   // "OR within a facet, AND across facets" — skip excludes a facet so its own counts stay live
   const matches = (s: Song, skip?: string) => {
     const th = themeList(s);
-    const q = state.q.trim().toLowerCase();
-    return (skip === "q" || !q || (haystacks.get(s) || "").includes(q)) &&
+    return (skip === "q" || !query || hits.has(s)) &&
       (skip === "themes" || !state.themes.size || th.some(t => state.themes.has(t))) &&
       (skip === "conf" || !state.conf.size || state.conf.has(s.confidence || "")) &&
       (skip === "key" || !state.key || s.songKey === state.key) &&
@@ -191,7 +204,7 @@ export const Songs: React.FC = () => {
       langs: Object.entries(langCounts).sort((a, b) => b[1] - a[1]),
       browse: new Set(splitLanguages(songs).browse)
     };
-  }, [songs, state]);
+  }, [songs, state, hits]);
 
   const count = (skip: string, pred: (s: Song) => boolean) => songs.filter(s => matches(s, skip) && pred(s)).length;
 
@@ -200,12 +213,13 @@ export const Songs: React.FC = () => {
     // the API blends usage with moderation quality into rank; ties keep the API's order
     // demoted songs stay findable but always sort last
     filtered.sort((a, b) => +!!a.demoted - +!!b.demoted ||
-      (sort === "downloads" ? (b.rank ?? 0) - (a.rank ?? 0) :
-        sort === "saves" ? (b.saveCount ?? 0) - (a.saveCount ?? 0) || (b.downloadCount ?? 0) - (a.downloadCount ?? 0) :
-          sort === "new" ? songRecency(b) - songRecency(a) :
-            a.title.localeCompare(b.title)));
+      (sort === "recommended" ? (query ? hits.get(a)! - hits.get(b)! : 0) || (b.rank ?? 0) - (a.rank ?? 0) :
+        sort === "downloads" ? (b.downloadCount ?? 0) - (a.downloadCount ?? 0) :
+          sort === "saves" ? (b.saveCount ?? 0) - (a.saveCount ?? 0) || (b.downloadCount ?? 0) - (a.downloadCount ?? 0) :
+            sort === "new" ? songRecency(b) - songRecency(a) :
+              a.title.localeCompare(b.title)));
     return filtered;
-  }, [songs, state, sort]);
+  }, [songs, state, sort, hits]);
 
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const curPage = Math.min(page, pages);
@@ -276,6 +290,7 @@ export const Songs: React.FC = () => {
             </div>
             <div className="search-sort">
               <select id="sort" aria-label={t("Sort by")} value={sort} onChange={e => { setSort(e.target.value); setPage(1); }}>
+                <option value="recommended">{t("Recommended")}</option>
                 <option value="downloads">{t("Most downloaded")}</option>
                 <option value="saves">{t("Most saved")}</option>
                 <option value="new">{t("Newest")}</option>
@@ -389,6 +404,10 @@ export const Songs: React.FC = () => {
             {chips.length > 0 && <button className="clear-all" onClick={handleClearAll}>{t("Clear all filters")}</button>}
           </div>
 
+          {needsLyrics && !lyrics && <p role="status">{t(lyricsFailed ? "Lyrics unavailable. Showing catalog matches." : "Searching lyrics…")}</p>}
+          {query && state.lang && songs.some(s => s.language !== state.lang && matches(s, "lang")) && (
+            <button className="chip" onClick={() => update({ lang: "" })}>{t("Show matches in all languages")}</button>
+          )}
           {list.length > 0 && (
             <div className="table" id="table">
               <div className="thead">
@@ -429,7 +448,7 @@ export const Songs: React.FC = () => {
               <p><button type="button" className="text-retry" data-testid="catalog-retry" onClick={() => setCatalogAttempt(n => n + 1)}>{t("Try again")}</button></p>
             </div>
           )}
-          {list.length === 0 && songs.length > 0 && (
+          {list.length === 0 && songs.length > 0 && (!needsLyrics || lyrics || lyricsFailed) && (
             <div className="empty">
               <h3>{t("Nothing matches yet")}</h3>
               <p>{t("Loosen a filter — or")} <Link to="/upload">{t("share the song the commons is missing")}</Link>.</p>

@@ -1,6 +1,6 @@
 /* ===== home hero ===== */
 .hero { padding: 48px 0 28px; }
-.hero-grid { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 40px; align-items: center; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
 .hero .eyebrow { margin-bottom: 18px; }
 .hero h1 { font-size: clamp(3rem, 6vw, 4.6rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; margin-bottom: 20px; }
 .hero h1 em { font-style: normal; color: var(--purple-2); }
@@ -13,8 +13,8 @@
 .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,8,12,0.18), transparent 40%); pointer-events: none; }
 
 .search-row { display: flex; gap: 10px; margin: 8px 0 22px; }
-.search-row .field { flex: 1; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 0 18px; height: 52px; color: var(--dim); margin: 0; font-weight: 400; }
-.search-row input { flex: 1; background: none; border: 0; color: var(--text); font-size: 0.975rem; outline: none; padding: 0; box-shadow: none; }
+.search-row .field { min-width: 0; flex: 1; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 999px; padding: 0 18px; height: 52px; color: var(--dim); margin: 0; font-weight: 400; }
+.search-row input[type="search"] { min-width: 0; flex: 1; background: none; border: 0; color: var(--text); font-size: 0.975rem; outline: none; padding: 0; box-shadow: none; }
 .search-row .btn { min-width: 110px; }
 
 .chips { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 56px; }
@@ -65,9 +65,15 @@
   .lead-block-photo { order: -1; }
 }
 @media (max-width: 560px) {
-  .search-row input { font-size: 16px; }
+  .search-row input[type="search"] { font-size: 16px; }
   .albums { grid-template-columns: 1fr; }
-  .search-row { flex-direction: column; }
+  .hero { padding-top: 28px; }
+  .hero .lede { margin-bottom: 18px; }
+  .hero-ctas .btn { font-size: .875rem; padding: 10px 14px; }
+  .search-row .btn { min-width: 0; padding: 0 16px; }
+  .search-row .field { padding: 0 12px; gap: 6px; }
   .banner-copy { flex-direction: column; align-items: flex-start; }
   .rule { display: none; }
 }
+
+.search-row .field:focus-within { border-color: var(--purple-2); }

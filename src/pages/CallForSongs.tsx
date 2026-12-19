@@ -20,6 +20,12 @@ export const CallForSongs: React.FC = () => {
         <p className="lede">{t("This is for a song you already mean to release — a finished original, a recording you already put out, a capstone someone else has already looked at. Churches anywhere can pick it up for free. Every commercial right stays yours. Worship use cannot be taken back.")}</p>
       </div>
 
+      <section className="card panel">
+        <h2>{t("What does your church sing?")}</h2>
+        <p>{t("We’re looking for original congregational songs, especially in Spanish. Share a chord chart and a simple recording with a clear lead vocal so another church can learn the melody. If you control the recording, an instrumental mix helps small teams too.")}</p>
+        <Link className="more" to="/songs/with-recordings">{t("Hear recordings")}</Link>
+      </section>
+
       <div className="dark-panel big-quote">
         <h2>{t("If you are ready to give churches this song forever.")}</h2>
         <p>{t("A publishing deal does not unwind worship use. Asking us to take the song off the site does not either. Copies churches already have keep the grant.")}</p>
