@@ -3,8 +3,8 @@ import { test, expect } from "@playwright/test";
 test.describe("home", () => {
   test("hero renders and navigates to the library", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Great music.");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("For every church.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Worship music,");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("set free.");
     await page.getByRole("link", { name: "Find Your Next Song" }).first().click();
     await expect(page).toHaveURL(/\/songs$/);
     await expect(page.getByRole("heading", { name: "Find what your church will sing" })).toBeVisible();

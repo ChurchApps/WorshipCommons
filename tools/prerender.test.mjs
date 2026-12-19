@@ -270,7 +270,7 @@ test("homepage prerender keeps the current title and social description", () => 
   assert.doesNotMatch(html, /no licenses needed/i);
   assert.match(html, /og:description" content="Free worship songs for your church: chord charts, lyrics, any key\./);
   assert.match(html, /<link rel="canonical" href="https:\/\/example\.test\/">/);
-  assert.match(html, /<h1>Great music\. For every church\.<\/h1>/);
+  assert.match(html, /<h1>Worship music, set free\.<\/h1>/);
   assert.match(html, /Freely given\. Freely shared\./);
   assert.match(html, /<form action="\/songs\/" method="get"/);
   assert.match(html, /"@type":"WebSite"/);

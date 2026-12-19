@@ -75,12 +75,13 @@ export const SongHero: React.FC<Props> = (props) => {
       <div className="hero-actions">
         {props.leadHref && <Link className="btn btn-primary btn-block" data-testid="lead-worship" to={props.leadHref}><PlayIcon />{t("Lead worship")}</Link>}
         <div className="row">
-          <AddToSetlist song={props.song} />
+          <AddToSetlist song={props.song} selectedKey={props.keyLabel} />
           <button type="button" className={"btn btn-ghost btn-icon" + (props.inLibrary ? " on" : "")} data-testid="library-toggle" aria-pressed={props.inLibrary} title={props.inLibrary ? t("Saved") : t("Save song")} onClick={props.onToggleLibrary}>
             <HeartIcon on={props.inLibrary} />
             <span className="sr-only">{props.inLibrary ? t("Saved") : t("Save song")}</span>
           </button>
         </div>
+        <a className="more" target="_blank" rel="noopener noreferrer" href={`${import.meta.env.VITE_B1_ADMIN || "https://admin.b1.church"}/serving/songs?commons=${encodeURIComponent(props.song.id)}&key=${encodeURIComponent(props.keyLabel || "")}`}>{t("Open in B1Admin →")}</a>
         {supportLinks.length > 0 && <SupportWriter links={supportLinks} writer={props.song.writer} />}
       </div>
     </section>

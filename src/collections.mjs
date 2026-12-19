@@ -46,6 +46,33 @@ const seasonal = (slug, theme, title, h1, description, intro) => ({
 /** @type {Collection[]} */
 export const COLLECTIONS = [
   {
+    slug: "with-recordings",
+    path: "/songs/with-recordings",
+    title: "Worship songs with recordings | WorshipCommons",
+    h1: "Learn a song by ear",
+    description: "Listen to recorded worship songs and follow along with a chord chart.",
+    intro: ["Choose a song to hear its recording. Follow the chords as you listen, then transpose the chart for your singers."],
+    match: s => !!(s.hasDemo || s.demoAudioUrl || s.masterUrl || s.fileUrls?.demoAudio || s.fileUrls?.master) && s.hasChords && !s.demoted
+  },
+  {
+    slug: "backing-tracks",
+    path: "/songs/backing-tracks",
+    title: "Worship songs with backing tracks | WorshipCommons",
+    h1: "Worship with backing tracks",
+    description: "Find worship songs with accompaniment or multitracks and a chord chart for your team.",
+    intro: ["Start with the chart and listen together. Check each song’s downloads for instrumental audio or individual parts and its rights page for recording permissions."],
+    match: s => s.hasChords && s.hasAccompaniment && !s.demoted
+  },
+  {
+    slug: "spanish-charts",
+    path: "/songs/spanish-charts",
+    title: "Cantos de adoración con acordes | WorshipCommons",
+    h1: "Cantos en español con acordes",
+    description: "Cantos e himnos en español con letra y acordes para tu iglesia.",
+    intro: ["Elige un canto, cambia la tonalidad e imprime los acordes. También puedes proyectar la letra para que toda la congregación cante."],
+    match: s => s.language === "Spanish" && s.hasChords && !s.demoted
+  },
+  {
     slug: "hymns",
     path: "/hymns",
     title: "Public domain hymns — free chords and lyrics | WorshipCommons",

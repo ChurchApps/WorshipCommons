@@ -8,8 +8,8 @@
       "specs": ["home.spec.ts", "catalog-load.spec.ts", "demo-start-here.spec.ts", "demo-search-filters.spec.ts", "new-songs.spec.ts", "call-for-songs.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "license-note.spec.ts", "demo-spa-routes.spec.ts"]
     },
     "library": {
-      "src": ["src/pages/Songs.tsx", "src/pages/Collection.tsx", "src/collections.mjs", "src/catalog.ts", "src/era.ts", "src/components/ConfidenceBadge.tsx", "src/styles/songs.css"],
-      "specs": ["library.spec.ts", "song-rank.spec.ts", "catalog-load.spec.ts", "demo-search-filters.spec.ts", "demo-start-here.spec.ts", "demo-meter.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "cover-art.spec.ts"]
+      "src": ["src/pages/Songs.tsx", "src/pages/Collection.tsx", "src/collections.mjs", "src/catalog.ts", "src/search.ts", "src/era.ts", "src/components/ConfidenceBadge.tsx", "src/styles/songs.css"],
+      "specs": ["discovery.spec.ts", "library.spec.ts", "song-rank.spec.ts", "catalog-load.spec.ts", "demo-search-filters.spec.ts", "demo-start-here.spec.ts", "demo-meter.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "cover-art.spec.ts"]
     },
     "new": {
       "src": ["src/pages/New.tsx"],
@@ -85,7 +85,7 @@
     },
     "locales": {
       "src": ["src/locales/**"],
-      "specs": ["library.spec.ts"]
+      "specs": ["discovery.spec.ts", "library.spec.ts"]
     }
   }
 }

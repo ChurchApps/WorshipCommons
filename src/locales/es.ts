@@ -1,4 +1,16 @@
 const es: Record<string, string> = {
+  "Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church.": "Encuentra un canto para el domingo, cambia la tonalidad, imprime los acordes y comparte las diapositivas con tu equipo. Gratis para tu iglesia.",
+  "Hear recordings": "Escuchar grabaciones",
+  "Songs in Spanish": "Cantos en español",
+  "Backing tracks": "Pistas de acompañamiento",
+  "Open in B1Admin →": "Abrir en B1Admin →",
+  "Grace and praise": "Gracia y alabanza",
+  "Christmas carols": "Villancicos",
+  "Show matches in all languages": "Ver resultados en todos los idiomas",
+  "Searching lyrics…": "Buscando en las letras…",
+  "Lyrics unavailable. Showing catalog matches.": "Letras no disponibles. Se muestran resultados del catálogo.",
+  "What does your church sing?": "¿Qué canta tu iglesia?",
+  "We’re looking for original congregational songs, especially in Spanish. Share a chord chart and a simple recording with a clear lead vocal so another church can learn the melody. If you control the recording, an instrumental mix helps small teams too.": "Buscamos cantos congregacionales originales, especialmente en español. Comparte los acordes y una grabación sencilla con voz clara para que otra iglesia aprenda la melodía. Si tienes los derechos de la grabación, una pista instrumental también ayuda a los grupos pequeños.",
   // nav & footer
   "Songs": "Canciones",
   "Licenses": "Licencias",

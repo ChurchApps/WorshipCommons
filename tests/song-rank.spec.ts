@@ -28,7 +28,7 @@ test.describe("song rank", () => {
 
     await page.goto("/songs");
     await page.getByLabel("Language", { exact: true }).selectOption("");
-    await expect(page.locator("#sort")).toHaveValue("downloads");
+    await expect(page.locator("#sort")).toHaveValue("recommended");
     await expect(page.locator(".t-row").first()).toContainText(top.title);
   });
 });
