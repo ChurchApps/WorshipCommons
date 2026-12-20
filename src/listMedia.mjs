@@ -30,9 +30,11 @@ export function attachListMedia(songs, contentRoot) {
     const parent = song.parentSongId ? byId.get(song.parentSongId) : undefined;
     const parentBase = baseOf(parent, contentRoot);
     const coverBase = song.coverOnParent ? parentBase : own;
-    if (song.hasCover && coverBase && !song.artUrl) {
-      song.artUrl = `${coverBase}/${COVER}`;
-      song.thumbUrl = song.thumbUrl || `${coverBase}/${THUMB}`;
+    // artUrl and thumbUrl are filled independently: the API now sends fileUrls.art on list rows too,
+    // which must not suppress the thumb (a thumbUrl-less row renders a broken image in every song list).
+    if (song.hasCover && coverBase) {
+      if (!song.artUrl) song.artUrl = `${coverBase}/${COVER}`;
+      if (!song.thumbUrl) song.thumbUrl = `${coverBase}/${THUMB}`;
     }
     const midiBase = song.midiOnParent ? parentBase : own;
     if (song.hasMidi && midiBase && !song.midiUrl) song.midiUrl = `${midiBase}/${MIDI}`;
