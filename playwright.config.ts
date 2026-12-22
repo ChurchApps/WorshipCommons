@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORAGE_STATE_PATH = path.join(__dirname, "tests", ".auth-state.json");
 
 const baseURL = process.env.BASE_URL || "http://localhost:3104";
+const coreApi = process.env.CORE_API || "http://localhost:8084";
 
 export default defineConfig({
   testDir: "./tests",
@@ -34,7 +35,8 @@ export default defineConfig({
   webServer: [
     {
       command: `npm --prefix ${coreApiDir()} run dev`,
-      url: `${process.env.CORE_API || "http://localhost:8084"}/health`,
+      url: `${coreApi}/health`,
+      env: { PORT: new URL(coreApi).port || "8084" },
       reuseExistingServer: true,
       timeout: 60 * 1000,
       stdout: "pipe",
@@ -42,6 +44,10 @@ export default defineConfig({
     },
     {
       command: "yarn start",
+      env: {
+        PORT: new URL(baseURL).port || "3104",
+        VITE_CORE_API: coreApi
+      },
       url: baseURL,
       reuseExistingServer: true,
       timeout: 120 * 1000

@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { WC_API } from "./helpers/api";
+import { songIdByTitle, WC_API } from "./helpers/api";
 
-interface Row { id: string; title: string; hasTiming?: boolean; fileUrls?: Record<string, string> }
 interface Word { t: number; text: string }
 
 let PATH = "";
@@ -10,12 +9,11 @@ let LINES: string[] = [];
 let LABELS: string[] = [];
 
 test.beforeAll(async ({ request }) => {
-  const rows: Row[] = await (await request.get(`${WC_API}/songs`)).json();
-  const timed = (r: Row) => (r.hasTiming || r.fileUrls?.timing) && r.fileUrls?.midi;
-  const row = rows.find(r => r.title === "Abide, O Dearest Jesus" && timed(r)) || rows.find(timed);
-  if (!row) throw new Error("No seeded song with timing + midi");
-  PATH = `/songs/${row.id}/lead`;
-  SONG = await (await request.get(`${WC_API}/songs/${row.id}`)).json();
+  const id = await songIdByTitle(request, "Abide, O Dearest Jesus");
+  PATH = `/songs/${id}/lead`;
+  SONG = await (await request.get(`${WC_API}/songs/${id}`)).json();
+  expect(SONG.fileUrls?.timing, "Abide timing fixture").toBeTruthy();
+  expect(SONG.fileUrls?.midi, "Abide MIDI fixture").toBeTruthy();
   const timing = await (await request.get(SONG.fileUrls.timing)).json();
   LINES = timing.stanzas[0].lines.map((l: Word[]) => l.map(w => w.text).join(" "));
   LABELS = timing.stanzas.map((s: { label: string }) => s.label);

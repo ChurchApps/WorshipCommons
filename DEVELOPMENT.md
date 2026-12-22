@@ -13,6 +13,9 @@ yarn lint
 
 Local stack: this site -> core Api (`ChurchApps/Api`, commons module, :8084) -> local MySQL. The core Api is found at
 `../Api`, `../ChurchApps/Api` or `../../ChurchApps/Api`; set `CORE_API_DIR` for anything else. Login: `demo@b1.church` / `password`.
+
+The reseed needs built song packages in `WorshipCommonsContent`. To build from local sources, run `node tools/generate.mjs` in that checkout before running `yarn demo` or `yarn test`. On Linux, install `bsdtar` to run the download and setlist ZIP assertions. Set `BASE_URL` and `CORE_API` to override the Playwright frontend and Api URLs.
+
 On Windows run from a correctly-cased path (`D:\Code\WC`, not `d:\code\wc`) or Playwright loads two copies of itself and reports "No tests found".
 
 ## Deployment
