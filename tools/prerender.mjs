@@ -81,6 +81,20 @@ export function chordOverLyric(line) {
   return chords ? `${chords}\n${lyric.trimEnd()}` : lyric;
 }
 
+// License label and deed URL as the song page shows them. src/licenses.json is the registry; a song's own licenseUrl
+// (a CC BY 3.0 grant) wins over the registry's.
+const LICENSES = new Map(JSON.parse(fs.readFileSync(new URL("../src/licenses.json", import.meta.url), "utf8")).licenses.map(l => [l.id, l]));
+const isCreativeCommons = (song) => /^CC-/i.test(String(song.license || ""));
+const licenseLabel = (song) => LICENSES.get(song.license)?.label || String(song.license || "").replace(/^CC-/i, "CC ");
+function licenseHref(song, site) {
+  if (song.license === "PD") return "https://creativecommons.org/publicdomain/mark/1.0/";
+  if (song.licenseUrl) return song.licenseUrl;
+  const row = LICENSES.get(song.license);
+  if (row && row.id !== "WC") return row.deedUrl;
+  if (isCreativeCommons(song)) return `https://creativecommons.org/licenses/${song.license.slice(3).toLowerCase()}/4.0/`;
+  return `${site}/license/`;
+}
+
 const songUrl = (site, song) => `${site}${songPath(song)}/`;
 
 // catalogPersons walks every credit in the catalog; song pages ask once per song
@@ -141,6 +155,9 @@ export function usageAnswer(song) {
   if (song.license === "PD") {
     return `Can my church use ${song.title} without a CCLI license? Yes. ${song.title}${song.year ? ` (${song.year})` : ""} is in the public domain in the United States, so a church may sing, print, project, record, and stream it with no license, fee, or CCLI report. Other countries may differ.`;
   }
+  if (isCreativeCommons(song) && freeForWorship(song)) {
+    return `Can my church use ${song.title} without a CCLI license? Yes. ${song.writer} shares it under ${licenseLabel(song)}, so a church may sing, print, project, and stream it with no fee or CCLI report, as long as the writer is credited. The license linked on this page gives the full terms.`;
+  }
   if (freeForWorship(song)) {
     return `Can my church use ${song.title} without a CCLI license? Yes, for worship. ${song.writer} shares it through WorshipCommons, so a church may sing, print, project, and stream it in its services with no fee or CCLI report. The writer keeps commercial rights; the license named on this page gives the full terms.`;
   }
@@ -165,16 +182,17 @@ export function relatedSongs(song, songs = [], persons = []) {
   return { family, byWriter, collections, theme, firstTheme };
 }
 
-export function songBody(song, persons = [], songs = []) {
+export function songBody(song, persons = [], songs = [], site = DEFAULT_SITE) {
+  const facts = [song.songKey && `Key of ${song.songKey}`, song.bpm && `${song.bpm} BPM`, song.timeSignature, song.themes, song.scripture].filter(Boolean);
   const parts = [
     `<main style="max-width:700px;margin:0 auto;padding:40px 24px;font-family:Georgia,serif">`,
     `<p><a href="/songs/">← All songs</a></p>`,
     `<h1>${esc(song.title)}</h1>`,
-    `<p>By ${creditHtml(song, persons)} · ${esc(song.year)}</p>`,
-    `<p>Key of ${esc(song.songKey)} · ${esc(song.bpm)} BPM · ${esc(song.timeSignature)} · ${esc(song.themes)}${song.scripture ? ` · ${esc(song.scripture)}` : ""}</p>`
+    `<p>By ${creditHtml(song, persons)}${song.year ? ` · ${esc(song.year)}` : ""}</p>`,
+    ...(facts.length ? [`<p>${facts.map(esc).join(" · ")}</p>`] : [])
   ];
   const sts = stanzas(song.chordPro);
-  if (sts.some(st => st.lines.some(l => /\[[^\]]+\]/.test(l)))) parts.push(`<p>Chord chart in the key of ${esc(song.songKey)}. Open the song to transpose it, print it, or put the lyrics on a screen.</p>`);
+  if (sts.some(st => st.lines.some(l => /\[[^\]]+\]/.test(l)))) parts.push(`<p>${song.songKey ? `Chord chart in the key of ${esc(song.songKey)}. ` : ""}Open the song to transpose it, print it, or put the lyrics on a screen.</p>`);
   for (const st of sts) {
     parts.push(`<section><h2 style="font-size:14px;text-transform:uppercase">${esc(st.label)}</h2>`);
     parts.push(st.lines.some(l => /\[[^\]]+\]/.test(l))
@@ -183,7 +201,7 @@ export function songBody(song, persons = [], songs = []) {
   }
   parts.push(song.license === "PD"
     ? `<p>${esc("Public domain in the United States (best-effort). Free for every use, including commercial — no license needed. Other countries may differ.")}</p>`
-    : `<p>© ${esc(song.year)} ${esc(song.writer)} · Shared through WorshipCommons — free for worship everywhere, always.</p>`);
+    : `<p>© ${song.year ? `${esc(song.year)} ` : ""}${esc(song.writer)} · ${song.license === "WC" ? "Shared through WorshipCommons — free for worship everywhere, always." : `License: <a href="${esc(licenseHref(song, site))}">${esc(licenseLabel(song))}</a>`}</p>`);
   const answer = usageAnswer(song);
   if (answer) parts.push(`<p>${esc(answer)}</p>`);
   const rel = relatedSongs(song, songs, persons);
@@ -245,12 +263,12 @@ export function songPage(shell, song, songs, site = DEFAULT_SITE) {
     name: song.title,
     url,
     ...creditJsonLd(song, persons, site),
-    copyrightYear: song.year,
+    ...(song.year ? { copyrightYear: song.year } : {}),
     inLanguage: langIso(song.language) || song.language,
-    musicalKey: song.songKey,
+    ...(song.songKey ? { musicalKey: song.songKey } : {}),
     keywords: song.themes,
     isAccessibleForFree: true,
-    license: song.license === "PD" ? "https://creativecommons.org/publicdomain/mark/1.0/" : `${site}/license/`,
+    license: licenseHref(song, site),
     lyrics: { "@type": "CreativeWork", text: stripChords(song.chordPro).split("\n").filter(l => !isDirective(l.trim())).join("\n") }
   };
   if (parent) jsonLd.translationOfWork = work(parent);
@@ -266,13 +284,13 @@ export function songPage(shell, song, songs, site = DEFAULT_SITE) {
   };
   return page(shell, {
     title: `${song.title} — free chords and lyrics | WorshipCommons`,
-    description: `Free chord chart, lyrics, and melody for ${song.title} (${song.writer}, ${song.year}). Transpose to any key, print it, project it, and sing it in worship.`,
+    description: `Free chord chart, lyrics, and melody for ${song.title} (${[song.writer, song.year].filter(Boolean).join(", ")}). Transpose to any key, print it, project it, and sing it in worship.`,
     canonical: url,
     ogImage: `${site}/og/${song.id}.png`,
     ogImageAlt: `${song.title} — ${song.writer}`,
     ogType: "music.song",
     jsonLd: [jsonLd, breadcrumb],
-    body: songBody(song, persons, songs),
+    body: songBody(song, persons, songs, site),
     alternates: songAlternates(song, songs, site),
     site
   });
@@ -491,7 +509,7 @@ export function feedXml(songs, site, limit = 50) {
     `    <id>${songUrl(site, s)}</id>`,
     `    <updated>${stamp(s)}</updated>`,
     `    <author><name>${esc(s.writer)}</name></author>`,
-    `    <summary>${esc(`${s.title} by ${s.writer} — ${s.license === "PD" ? "public domain" : "free for worship"}, key of ${s.songKey}.`)}</summary>`,
+    `    <summary>${esc(`${s.title} by ${s.writer} — ${s.license === "PD" ? "public domain" : "free for worship"}${s.songKey ? `, key of ${s.songKey}` : ""}.`)}</summary>`,
     `  </entry>`
   ].join("\n")).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n` +
@@ -830,7 +848,7 @@ async function run() {
 
   const listBody = `<main style="max-width:700px;margin:0 auto;padding:40px 24px"><h1>Song library</h1>` +
     `<p>${COLLECTIONS.map(c => `<a href="${c.path}/">${esc(c.h1)}</a>`).join(" · ")}</p><ul>` +
-    songs.map(s => `<li><a href="${songPath(s)}/">${esc(s.title)}</a> — ${esc(s.writer)}, ${esc(s.year)}</li>`).join("") +
+    songs.map(s => `<li><a href="${songPath(s)}/">${esc(s.title)}</a> — ${esc(s.writer)}${s.year ? `, ${esc(s.year)}` : ""}</li>`).join("") +
     `</ul></main>`;
   fs.writeFileSync(path.join(BUILD, "songs", "index.html"), page(shell, {
     title: "Song library — WorshipCommons",

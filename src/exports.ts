@@ -1,4 +1,4 @@
-import { FLAT_KEYS, noteIndex, parseChordPro, splitKey, transposeChord } from "./chordpro.ts";
+import { noteIndex, parseChordPro, splitKey, transposeChord, usesFlats } from "./chordpro.ts";
 import { slidesFor, type Slide } from "./slides.ts";
 import type { Song } from "./songs";
 import { makeZip, type ZipEntry } from "./zip.ts";
@@ -266,14 +266,14 @@ export function exportPptx(items: ExportItem[]): ExportFile {
 export function onSongText(item: ExportItem): string {
   const { song } = item;
   const from = splitKey(song.songKey || "C").root;
-  const to = splitKey(keyOf(item) || from).root;
+  const { root: to, suffix } = splitKey(keyOf(item) || song.songKey || from);
   const shift = (noteIndex(to) - noteIndex(from) + 12) % 12;
-  const flats = FLAT_KEYS.has(to);
+  const flats = usesFlats(to, suffix);
   const deck = slidesFor(song, item.order);
   const stanzas = new Map(parseChordPro(song.chordPro || "").map(st => [st.label.toLowerCase(), st]));
   const sections = deck.slides.map(s => {
     const st = stanzas.get(s.label.toLowerCase());
-    const lines = st ? st.lines.map(l => l.map(seg => (seg.chord ? `[${shift ? transposeChord(seg.chord, shift, flats) : seg.chord}]` : "") + seg.text).join("")) : s.lines;
+    const lines = st ? st.lines.map(l => l.map(seg => (seg.chord ? `[${transposeChord(seg.chord, shift, flats)}]` : "") + seg.text).join("")) : s.lines;
     return [`${s.label}:`, ...lines].join("\n");
   });
   const credit = creditLines(song);

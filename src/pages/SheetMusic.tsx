@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { idOf, songPath } from "../songs";
-import { splitKey, KEY_CHOICES, semitonesBetween } from "../chordpro";
+import { splitKey, keyRoots, semitonesBetween } from "../chordpro";
 import { abcKeyRoot, abcTitle, abcVoices, partName, soloVoice, stripLyrics, titlesMatch } from "../abc";
 import { useSong } from "../useSong";
 import { usePageMeta } from "../seo";
@@ -73,7 +73,7 @@ export const SheetMusic: React.FC = () => {
         <button className="btn btn-primary" style={{ padding: "10px 22px", minHeight: 0, fontSize: "0.9375rem" }} onClick={() => window.print()}>{t("Print")}</button>
         <label>{t("Key")}{" "}
           <select value={selRoot} onChange={e => setSelRoot(e.target.value)} data-testid="sheet-key">
-            {KEY_CHOICES.map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
+            {keyRoots(keySuffix).map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
           </select>
         </label>
         {voices.length > 1 && (

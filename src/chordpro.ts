@@ -21,15 +21,28 @@ export const splitKey = (key: string) => {
 const NOTE_NAMES = /(^|[\s/|(,\-–])([A-G][#b]?)/g;
 
 export const transposeChord = (chord: string, shift: number, useFlats: boolean) => {
+  if (shift % 12 === 0) return chord; // nothing moves, so keep the writer's own spelling
   const scale = useFlats ? FLAT : SHARP;
   return chord.replace(NOTE_NAMES, (_, before: string, note: string) => before + scale[(noteIndex(note) + shift + 12) % 12]);
 };
 
-/** The root `shift` semitones from `root`, spelled the way a chart in that key would write it. */
-export const rootAt = (root: string, shift: number) => {
-  const idx = (noteIndex(root) + shift + 12) % 12;
-  return FLAT_KEYS.has(FLAT[idx]) ? FLAT[idx] : SHARP[idx];
+// "m", "min" and "m7" are minor; "maj" is not
+const isMinor = (suffix: string) => /^m(?!aj)/.test(suffix);
+
+/** Whether a chart in this key is spelled with flats: a minor key takes the signature of its relative major. */
+export const usesFlats = (root: string, suffix = "") => {
+  if (!isMinor(suffix)) return FLAT_KEYS.has(root);
+  return !root.includes("#") && (root === "Eb" || FLAT_KEYS.has(FLAT[(noteIndex(root) + 3) % 12]));
 };
+
+/** The root `shift` semitones from `root`, spelled the way a chart in that key would write it. */
+export const rootAt = (root: string, shift: number, suffix = "") => {
+  const idx = (noteIndex(root) + shift + 12) % 12;
+  return usesFlats(FLAT[idx], suffix) ? FLAT[idx] : SHARP[idx];
+};
+
+/** The twelve roots a key picker offers, spelled for a major or a minor song ("C#m", not "Dbm"). */
+export const keyRoots = (suffix = "") => (isMinor(suffix) ? SHARP.map((_, i) => rootAt("C", i, suffix)) : KEY_CHOICES);
 
 /** Signed semitones from one root to another, -5..6 — what audio pitch-shift and abcjs visualTranspose want. */
 export const semitonesBetween = (from: string, to: string) => {
@@ -42,8 +55,8 @@ export function chartShapes(song: { songKey: string }, key: string, capo: number
   const { root: origRoot, suffix } = splitKey(song.songKey);
   const { root: selRoot } = splitKey(key || song.songKey);
   const shift = (noteIndex(selRoot) - noteIndex(origRoot) + 12) % 12;
-  const shapeRoot = rootAt(selRoot, -capo);
-  return { keyLabel: selRoot + suffix, shapeLabel: shapeRoot + suffix, shift, dispShift: (shift - capo + 12) % 12, useFlats: FLAT_KEYS.has(shapeRoot) };
+  const shapeRoot = capo ? rootAt(selRoot, -capo, suffix) : selRoot;
+  return { keyLabel: selRoot + suffix, shapeLabel: shapeRoot + suffix, shift, dispShift: (shift - capo + 12) % 12, useFlats: usesFlats(shapeRoot, suffix) };
 }
 
 export interface Segment { chord?: string; text: string; }
@@ -177,8 +190,6 @@ const SECTION_DIRECTIVE = /^\s*\{\s*(verse|chorus|bridge|sov|soc|sob|start_of_\w
 const KEY_DIRECTIVE = /^\s*\{\s*k(?:ey)?\s*:\s*([^}]*)\}/i;
 const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10];
-
-const isMinor = (suffix: string) => /^m(?!aj)/.test(suffix);
 
 // pitch classes of the diatonic triad roots — major scale, or natural minor for an "m" key
 const diatonic = (key: string) => {

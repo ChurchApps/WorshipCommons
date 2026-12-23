@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { composeMatrix, matrixForLicense, needsCcliReport, rightsMatrixFor } from "../src/rights.ts";
 import { isModernWorship } from "../src/era.ts";
 import { sectionsFor, slidesFor } from "../src/slides.ts";
-import { chartShapes, foldUnlabelled, parseChordPro, rootAt, sectionLabel, semitonesBetween, toNashville, transposeChord, unparen } from "../src/chordpro.ts";
+import { chartShapes, foldUnlabelled, parseChordPro, rootAt, sectionLabel, semitonesBetween, toNashville, transposeChord, unparen, usesFlats, keyRoots } from "../src/chordpro.ts";
 
 test("Lead worship folds an unlabelled timing block into the labelled stanza before it", () => {
   const st = (label, ...lines) => ({ label, lines });
@@ -217,4 +217,24 @@ test("transpose moves every note in a chord symbol: slash bass and a pair in one
   assert.equal(transposeChord("Bb/D", -2, true), "Ab/C");
   assert.equal(toNashville("Am7 - C2", "G"), "2m7 - 42");
   assert.equal(toNashville("C/E", "G"), "4/6");
+});
+
+test("a chart at its own key keeps the writer's spelling, and flat minor keys stay flat", () => {
+  // a borrowed chord in a sharp-side key: Bb in C must not print as A#
+  assert.equal(transposeChord("Bb/D", 0, false), "Bb/D");
+  const cm = chartShapes({ songKey: "Cm" }, "Cm", 0);
+  assert.equal(transposeChord("Eb", cm.dispShift, cm.useFlats), "Eb");
+  const dm = chartShapes({ songKey: "Cm" }, "Dm", 0);
+  assert.equal(transposeChord("Ab", dm.dispShift, dm.useFlats), "Bb");
+  assert.deepEqual(["D", "G", "C", "F", "Bb", "Eb"].map(r => usesFlats(r, "m")), Array(6).fill(true));
+  assert.deepEqual(["A", "E", "B", "F#", "C#", "G#"].map(r => usesFlats(r, "m")), Array(6).fill(false));
+  assert.equal(usesFlats("D", "maj7"), false);
+});
+
+test("minor songs offer minor key names", () => {
+  assert.deepEqual(keyRoots("m"), [
+    "C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"
+  ]);
+  assert.ok(keyRoots("").includes("Db"));
+  assert.equal(chartShapes({ songKey: "Am" }, "Am", 1).shapeLabel, "G#m");
 });

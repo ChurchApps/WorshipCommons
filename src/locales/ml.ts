@@ -174,6 +174,7 @@ const ml: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — സൗജന്യ കോർഡുകളും വരികളും | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "{title} ({writer}, {year}) എന്ന പാട്ടിന്റെ സൗജന്യ കോർഡ് ചാർട്ട്, വരികൾ, ഈണം. ഏതു കീയിലേക്കും മാറ്റുക, പ്രിന്റ് ചെയ്യുക, പ്രൊജക്ട് ചെയ്യുക, ആരാധനയിൽ പാടുക.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "{title} ({writer}) എന്ന പാട്ടിന്റെ സൗജന്യ കോർഡ് ചാർട്ട്, വരികൾ, ഈണം. ഏതു കീയിലേക്കും മാറ്റുക, പ്രിന്റ് ചെയ്യുക, പ്രൊജക്ട് ചെയ്യുക, ആരാധനയിൽ പാടുക.",
   "Song not found.": "പാട്ട് കണ്ടെത്തിയില്ല.",
   "← All songs": "← എല്ലാ പാട്ടുകളും",
   "Loading…": "ലോഡ് ചെയ്യുന്നു…",

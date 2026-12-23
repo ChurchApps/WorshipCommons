@@ -174,6 +174,7 @@ const fr: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — accords et paroles gratuits | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "Grille d’accords, paroles et mélodie gratuites pour {title} ({writer}, {year}). Transposez dans toute tonalité, imprimez, projetez et chantez-la dans le culte.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "Grille d’accords, paroles et mélodie gratuites pour {title} ({writer}). Transposez dans toute tonalité, imprimez, projetez et chantez-la dans le culte.",
   "Song not found.": "Chant introuvable.",
   "← All songs": "← Tous les chants",
   "Loading…": "Chargement…",

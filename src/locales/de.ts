@@ -174,6 +174,7 @@ const de: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — kostenlose Akkorde und Text | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "Kostenloses Akkordblatt, Text und Melodie für {title} ({writer}, {year}). In jede Tonart transponieren, drucken, projizieren und im Gottesdienst singen.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "Kostenloses Akkordblatt, Text und Melodie für {title} ({writer}). In jede Tonart transponieren, drucken, projizieren und im Gottesdienst singen.",
   "Song not found.": "Lied nicht gefunden.",
   "← All songs": "← Alle Lieder",
   "Loading…": "Wird geladen…",

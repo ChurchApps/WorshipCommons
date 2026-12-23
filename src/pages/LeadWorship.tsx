@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { idOf, leadFiles, instrumentalUrlOf, recordingUrlOf, songPath } from "../songs";
-import { KEY_CHOICES, foldUnlabelled, parseChordPro, semitonesBetween, splitKey, unparen } from "../chordpro";
+import { keyRoots, foldUnlabelled, parseChordPro, semitonesBetween, splitKey, unparen } from "../chordpro";
 import { abcKeyRoot } from "../abc";
 import { Instrument, loadTune, TunePlayer } from "../midiPlayer";
 import { loadRecording } from "../recordingPlayer";
@@ -323,7 +323,7 @@ export const LeadWorship: React.FC = () => {
   if (!song) return <main className="wrap"><p style={{ padding: "60px 0" }}>{tr("Loading…")}</p></main>;
 
   const published = song.publishedKeys?.length ? song.publishedKeys : [song.songKey];
-  const preview = KEY_CHOICES.map(k => k + keySuffix).filter(k => !published.includes(k));
+  const preview = keyRoots(keySuffix).map(k => k + keySuffix).filter(k => !published.includes(k));
   const bpm = Math.round((song.bpm || 100) * rate / 100);
   const nextLineWords = stanza ? stanza.lines[shownLine + 1] : undefined;
   const nextSeg = run[segIdx + 1];
@@ -378,7 +378,7 @@ export const LeadWorship: React.FC = () => {
         <span className="lead-ctl">
           <label htmlFor="lead-tempo">{tr("Tempo")}</label>
           <input id="lead-tempo" data-testid="lead-tempo" type="range" min={50} max={150} step={5} value={rate} onChange={e => setRate(Number(e.target.value))} />
-          <span className="lead-bpm" data-testid="lead-bpm">{bpm} {tr("BPM")}</span>
+          <span className="lead-bpm" data-testid="lead-bpm">{song.bpm ? `${bpm} ${tr("BPM")}` : `${rate}%`}</span>
         </span>
         <label className="lead-ctl lead-check">
           <input type="checkbox" data-testid="lead-count-in" checked={countIn} onChange={e => setCountIn(e.target.checked)} /> {tr("Count-in")}

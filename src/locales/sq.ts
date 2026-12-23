@@ -174,6 +174,7 @@ const sq: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — akorde dhe tekst falas | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "Akorde, tekst dhe melodi falas për {title} ({writer}, {year}). Transpozojeni në çdo tonalitet, printojeni, projektojeni dhe këndojeni në adhurim.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "Akorde, tekst dhe melodi falas për {title} ({writer}). Transpozojeni në çdo tonalitet, printojeni, projektojeni dhe këndojeni në adhurim.",
   "Song not found.": "Kënga nuk u gjet.",
   "← All songs": "← Të gjitha këngët",
   "Loading…": "Duke u ngarkuar…",

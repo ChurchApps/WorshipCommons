@@ -40,7 +40,7 @@ export const Library: React.FC = () => {
         <div className="card" key={s.id} style={{ padding: 24, marginBottom: 16, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }} data-testid="library-song">
           <div>
             <h3 style={{ marginBottom: 4 }}><Link to={songPath(s)}>{s.title}</Link></h3>
-            <p className="hint">{s.writer} · {s.year} · {t("Key")} {s.songKey}</p>
+            <p className="hint">{s.writer}{s.year ? ` · ${s.year}` : ""}{s.songKey ? ` · ${t("Key")} ${s.songKey}` : ""}</p>
           </div>
           <button className="btn btn-ghost" data-testid="library-remove" onClick={() => handleRemove(s.id)}>{t("Remove")}</button>
         </div>

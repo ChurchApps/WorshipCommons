@@ -174,6 +174,7 @@ const hu: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — ingyenes akkordok és szöveg | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "Ingyenes akkordlap, szöveg és dallam ehhez: {title} ({writer}, {year}). Transzponáld bármely hangnembe, nyomtasd, vetítsd, és énekeld az istentiszteleten.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "Ingyenes akkordlap, szöveg és dallam ehhez: {title} ({writer}). Transzponáld bármely hangnembe, nyomtasd, vetítsd, és énekeld az istentiszteleten.",
   "Song not found.": "Az ének nem található.",
   "← All songs": "← Minden ének",
   "Loading…": "Betöltés…",

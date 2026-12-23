@@ -51,7 +51,7 @@ export const SongHero: React.FC<Props> = (props) => {
         <h1 className="song-title">{props.song.title}</h1>
         {props.song.firstLine && <p className="first-line" data-testid="first-line">{props.song.firstLine}</p>}
         <p className="byline">
-          <CreditLinks song={props.song} /> · {props.song.year}
+          <CreditLinks song={props.song} />{props.song.year ? ` · ${props.song.year}` : ""}
           {props.song.tune && <> · {t("Tune")}: <b data-testid="tune-name">{props.song.tune}</b></>}
         </p>
         <div className="tags">
@@ -61,7 +61,7 @@ export const SongHero: React.FC<Props> = (props) => {
           {props.song.meter && <Link className="tag" data-testid="meter-chip" to={`/songs?meter=${encodeURIComponent(props.song.meter)}`} title={t("Meter")}>{props.song.meter}</Link>}
         </div>
         <p className="facts">
-          <span className="fact">♪ {t("Key")} <b id="key-label">{props.keyLabel}</b></span>
+          {props.song.songKey && <span className="fact">♪ {t("Key")} <b id="key-label">{props.keyLabel}</b></span>}
           {props.song.bpm > 0 && <span className="fact">♩ <b>{props.song.bpm}</b> BPM</span>}
           {props.song.timeSignature && <span className="fact">𝄞 <b>{props.song.timeSignature}</b></span>}
           {time && <span className="fact" data-testid="sing-time" title={t("Estimated sing time")}>◷ <b>{time}</b></span>}

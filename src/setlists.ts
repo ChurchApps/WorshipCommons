@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KEY_CHOICES, chartShapes, noteIndex, parseChordPro, splitKey, transposeChord, unparen, type Stanza } from "./chordpro";
+import { keyRoots, chartShapes, noteIndex, parseChordPro, splitKey, transposeChord, unparen, type Stanza } from "./chordpro";
 import { licenseNotice } from "./licenses";
 import { sectionsFor, slidesFor } from "./slides";
 import { songPath, type Song } from "./songs";
@@ -179,7 +179,7 @@ export function keyChoices(song: Pick<Song, "songKey" | "publishedKeys" | "recom
   const { suffix } = splitKey(song.songKey);
   const published = [...new Set((song.publishedKeys?.length ? song.publishedKeys : [song.songKey, song.recommendedKey]).filter(Boolean) as string[])];
   const roots = new Set(published.map(k => noteIndex(splitKey(k).root)));
-  return { published, preview: KEY_CHOICES.filter(k => !roots.has(noteIndex(k))).map(k => k + suffix) };
+  return { published, preview: keyRoots(suffix).filter(k => !roots.has(noteIndex(k))).map(k => k + suffix) };
 }
 
 export const isShareAlike = (song: Pick<Song, "license">) => /-SA$/.test(song.license || "");
