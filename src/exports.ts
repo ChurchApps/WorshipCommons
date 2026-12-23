@@ -1,4 +1,5 @@
 import { noteIndex, parseChordPro, splitKey, transposeChord, usesFlats } from "./chordpro.ts";
+import { sectionKind } from "./sectionNames.ts";
 import { slidesFor, type Slide } from "./slides.ts";
 import type { Song } from "./songs";
 import { makeZip, type ZipEntry } from "./zip.ts";
@@ -55,8 +56,12 @@ const oneOrZip = (items: ExportItem[], ext: string, zipName: string, one: (i: Ex
 // Import > FreeShow; one file per song, several songs → a zip of .show files (FreeShow imports many at once).
 // `.project` bundles are not written: they wrap shows in a project tree FreeShow only reads from its own export.
 
-const GROUPS: [RegExp, string][] = [[/pre.?chorus/i, "pre_chorus"], [/chorus|refrain/i, "chorus"], [/bridge/i, "bridge"], [/intro/i, "intro"], [/outro|ending|coda/i, "outro"], [/tag/i, "tag"], [/verse|stanza/i, "verse"]];
-const globalGroup = (label: string) => GROUPS.find(([re]) => re.test(label))?.[1] || "verse";
+// the groups FreeShow knows, by section kind; anything else shows as a verse
+const GROUPS = new Set(["pre_chorus", "chorus", "bridge", "intro", "outro", "tag"]);
+const globalGroup = (label: string) => {
+  const kind = sectionKind(label) || "verse";
+  return GROUPS.has(kind) ? kind : "verse";
+};
 const textItem = (lines: string[], style: string, fontSize: number) => ({
   type: "text",
   style,
@@ -106,14 +111,14 @@ export const exportFreeShow = (items: ExportItem[]): ExportFile => oneOrZip(item
 
 // ---- OpenLyrics 0.9 (OpenLP imports it directly) ----
 
-const VERSE_KIND: [RegExp, string][] = [[/pre.?chorus/i, "p"], [/chorus|refrain/i, "c"], [/bridge/i, "b"], [/intro/i, "i"], [/outro|ending|coda|tag/i, "e"], [/verse|stanza/i, "v"]];
+const VERSE_KIND: Record<string, string> = { pre_chorus: "p", chorus: "c", bridge: "b", intro: "i", outro: "e", tag: "e", verse: "v" };
 /** OpenLyrics verse names: Verse 1 → v1, Chorus → c, Bridge → b …; duplicates get a running number. */
 export function verseNames(slides: Slide[]): Map<string, string> {
   const names = new Map<string, string>();
   const used = new Set<string>();
   for (const s of slides) {
     if (names.has(s.label)) continue;
-    const kind = VERSE_KIND.find(([re]) => re.test(s.label))?.[1] || "o";
+    const kind = VERSE_KIND[sectionKind(s.label) || ""] || "o";
     const num = s.label.match(/\d+/)?.[0] || "";
     let name = kind + num;
     for (let n = 2; used.has(name); n++) name = kind + (num || "") + (num ? "-" : "") + n;
