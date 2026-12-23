@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { coverOf, loadSongs, Song, songRecency, songPath } from "../songs";
 import { usePageMeta } from "../seo";
+import { LoadError } from "../components/LoadError";
 import { useI18n } from "../i18n";
 import { licenseOf } from "../licenses";
 import { coverSvg } from "../cover.mjs";
@@ -29,7 +30,9 @@ export const New: React.FC = () => {
   const { t, lang } = useI18n();
   usePageMeta(t("New songs — WorshipCommons"), t("Every song added to the commons, newest first."));
   const [songs, setSongs] = useState<Song[] | null>(null);
-  useEffect(() => { loadSongs().then(all => setSongs(all.filter(published).sort((a, b) => songRecency(b) - songRecency(a)).slice(0, LIMIT))).catch(() => setSongs([])); }, []);
+  const [failed, setFailed] = useState(false);
+  const load = () => { setFailed(false); loadSongs().then(all => setSongs(all.filter(published).sort((a, b) => songRecency(b) - songRecency(a)).slice(0, LIMIT))).catch(() => setFailed(true)); };
+  useEffect(load, []);
 
   return (
     <main className="wrap-narrow">
@@ -39,7 +42,8 @@ export const New: React.FC = () => {
         <p className="lede">{t("Every song added to the commons, newest first.")} <Link to="/listen">{t("Listen to them shuffled →")}</Link></p>
       </div>
 
-      {!songs && <p>{t("Loading…")}</p>}
+      {failed && <LoadError message={t("The song library didn't load.")} onRetry={load} />}
+      {!songs && !failed && <p>{t("Loading…")}</p>}
       {songs?.length === 0 && <p data-testid="new-empty">{t("No songs found")}</p>}
 
       <div data-testid="new-songs">

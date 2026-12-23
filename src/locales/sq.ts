@@ -180,6 +180,7 @@ const sq: Record<string, string> = {
   "Loading…": "Duke u ngarkuar…",
   "The song library didn't load.": "Biblioteka e këngëve nuk u ngarkua.",
   "This song didn't load.": "Kjo këngë nuk u ngarkua.",
+  "This page didn't load.": "Kjo faqe nuk u ngarkua.",
   "Try again": "Provo përsëri",
   "Free for worship": "Falas për adhurim",
   "Words and music by": "Tekst dhe muzikë nga",

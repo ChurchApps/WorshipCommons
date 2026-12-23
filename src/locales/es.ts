@@ -192,6 +192,7 @@ const es: Record<string, string> = {
   "Loading…": "Cargando…",
   "The song library didn't load.": "La biblioteca de canciones no se cargó.",
   "This song didn't load.": "Esta canción no se cargó.",
+  "This page didn't load.": "Esta página no se cargó.",
   "Try again": "Intentar de nuevo",
   "Free for worship": "Gratis para la adoración",
   "Words and music by": "Letra y música de",
