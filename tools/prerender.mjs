@@ -18,6 +18,7 @@ import sharp from "sharp";
 import { coverSvg } from "../src/cover.mjs";
 import { songPath, writerPath } from "../src/slug.mjs";
 import { catalogPersons, creditParts, parseCredit, personId } from "../src/credits.mjs";
+import { BROWSE_PATH, browseIndex } from "../src/browse.mjs";
 import { COLLECTIONS, collectionSongs, freeForWorship, groupByLanguage } from "../src/collections.mjs";
 
 const BUILD = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "build");
@@ -311,6 +312,7 @@ export function sitemapXml(songs, site = DEFAULT_SITE) {
     { loc: `${site}/upload/` },
     { loc: `${site}/report/` },
     ...COLLECTIONS.filter(c => collectionSongs(c, songs).length).map(c => ({ loc: `${site}${c.path}/`, lastmod: newest(collectionSongs(c, songs)) })),
+    ...browsePages(songs, site).map(p => ({ loc: p.canonical, lastmod: newest(p.songs) })),
     ...songs.map(s => ({ loc: songUrl(site, s), lastmod: lastmod(s) })),
     // one page per person; single-song and collective credits are noindex and stay out
     ...personsOf(songs).filter(p => p.indexable).map(p => ({ loc: `${site}${p.path}/`, lastmod: newest(p.songs.map(x => x.song)) }))
@@ -785,6 +787,39 @@ export function writeCollectionPages(root, shell, songs, site = DEFAULT_SITE) {
   }
 }
 
+// The A–Z index and its letter and language pages (src/browse.mjs): every song within three clicks of the homepage.
+export function browsePages(songs, site = DEFAULT_SITE) {
+  const { letters, languages, others } = browseIndex(songs);
+  const label = (p) => (p.name === "#" ? "0–9" : p.name);
+  const links = (rows) => rows.map(p => `<a href="${p.path}/">${esc(label(p))}</a>`).join(" · ");
+  const list = (rows) => `<ul>${rows.map(s => `<li><a href="${songPath(s)}/">${esc(s.title)}</a> — ${esc(s.writer)}</li>`).join("")}</ul>`;
+  const nav = `<p>English titles: ${links(letters)}</p><p>Other languages: ${links(languages)}</p>`;
+  const top = `<p><a href="/songs/">← All songs</a></p>`;
+  const hub = {
+    path: BROWSE_PATH,
+    title: "Worship songs A–Z — WorshipCommons",
+    description: `All ${songs.length} songs in WorshipCommons, by first letter and by language. Free chord charts and lyrics.`,
+    body: wrap(`${top}<h1>Songs A–Z</h1>${nav}${others.length ? `<h2>Songs in more languages</h2>${list(others)}` : ""}`),
+    songs
+  };
+  return [
+    hub, ...[...letters, ...languages].map(p => {
+      const h1 = p.kind === "letter" ? `Songs starting with ${label(p)}` : `Songs in ${p.name}`;
+      return {
+        path: p.path,
+        title: `${h1} — chords and lyrics | WorshipCommons`,
+        description: `${p.songs.length} worship ${p.songs.length === 1 ? "song" : "songs"} ${p.kind === "letter" ? `with titles starting with ${label(p)}` : `in ${p.name}`}. Free chord charts and lyrics for your church.`,
+        body: wrap(`${top}<h1>${esc(h1)}</h1>${list(p.songs)}${nav}`),
+        songs: p.songs
+      };
+    })
+  ].map(p => ({ ...p, canonical: `${site}${p.path}/` }));
+}
+
+export function writeBrowsePages(root, shell, songs, site = DEFAULT_SITE) {
+  for (const p of browsePages(songs, site)) writeRoute(root, p.path.replace(/^\//, ""), page(shell, { ...p, site }));
+}
+
 // CloudFront answers paths with no prerendered file with this document (tools/ensure-spa-fallback.mjs).
 // It still boots the SPA, which sets its own robots tag after render, but a crawler that does not
 // run JS sees noindex and no canonical instead of a copy of the homepage.
@@ -847,7 +882,7 @@ async function run() {
   }
 
   const listBody = `<main style="max-width:700px;margin:0 auto;padding:40px 24px"><h1>Song library</h1>` +
-    `<p>${COLLECTIONS.map(c => `<a href="${c.path}/">${esc(c.h1)}</a>`).join(" · ")}</p><ul>` +
+    `<p>${COLLECTIONS.map(c => `<a href="${c.path}/">${esc(c.h1)}</a>`).join(" · ")} · <a href="${BROWSE_PATH}/">Songs A–Z</a></p><ul>` +
     songs.map(s => `<li><a href="${songPath(s)}/">${esc(s.title)}</a> — ${esc(s.writer)}${s.year ? `, ${esc(s.year)}` : ""}</li>`).join("") +
     `</ul></main>`;
   fs.writeFileSync(path.join(BUILD, "songs", "index.html"), page(shell, {
@@ -860,6 +895,7 @@ async function run() {
 
   writeStaticPages(BUILD, shell, songs, SITE);
   writeCollectionPages(BUILD, shell, songs, SITE);
+  writeBrowsePages(BUILD, shell, songs, SITE);
   writeWriterPages(BUILD, shell, songs, SITE);
   writeLegacySongRedirects(BUILD, songs, SITE);
   fs.writeFileSync(path.join(BUILD, "spa.html"), spaFallbackPage(shell));

@@ -86,6 +86,7 @@ export const Layout: React.FC = () => {
           </div>
           <p className="foot-legal">
             <Link to="/new">{t("New songs")}</Link>
+            <Link to="/songs/a-z">{t("Songs A–Z")}</Link>
             <Link to="/hymns">{t("Public domain hymns")}</Link>
             <Link to="/no-ccli">{t("No CCLI needed")}</Link>
             <Link to="/songs/christmas">{t("Christmas songs")}</Link>

@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
-import { songPage, songBody, page, sitemapXml, llmsTxt, robotsTxt, staticPages, writeStaticPages, homePage, writerPage, writeWriterPages, writeGatedPages, langIso, personsOf, writeLegacySongRedirects, redirectPage, spaFallbackPage, writeCollectionPages, collectionPage, creditJsonLd } from "./prerender.mjs";
+import { songPage, songBody, page, sitemapXml, llmsTxt, robotsTxt, staticPages, writeStaticPages, homePage, writerPage, writeWriterPages, writeGatedPages, langIso, personsOf, writeLegacySongRedirects, redirectPage, spaFallbackPage, writeCollectionPages, collectionPage, creditJsonLd, browsePages, writeBrowsePages } from "./prerender.mjs";
+import { letterOf } from "../src/browse.mjs";
 import { personId, personPath } from "../src/credits.mjs";
 import { COLLECTIONS, collectionBySlug } from "../src/collections.mjs";
 import { idOf, songPath, writerPath } from "../src/slug.mjs";
@@ -175,7 +176,8 @@ test("sitemap lists every page with lastmod", () => {
   assert.doesNotMatch(xml, /\/songs\/christmas\//);
   // single-song people are noindex and stay out; credit-string pages are gone
   assert.doesNotMatch(xml, /\/writers\//);
-  assert.equal(xml.match(/<loc>/g).length, 9 + 2 + SONGS.length);
+  // the A–Z index and the pages for R and S
+  assert.equal(xml.match(/<loc>/g).length, 9 + 2 + 3 + SONGS.length);
 });
 
 test("sitemap lists a writer once they have two songs, under their person URL", () => {
@@ -477,4 +479,24 @@ test("each song page names the license the song carries", () => {
   assert.doesNotMatch(body, /Shared through WorshipCommons|keeps commercial rights/);
   const custom = { ...SONGS[2], license: "larry-holder", licenseUrl: null };
   assert.equal(jsonLdOf(songPage(shell, custom, [custom], SITE)).license, "https://larryholdermusic.org/copyright.html");
+});
+
+test("the A–Z and language pages link every song and are in the sitemap", () => {
+  assert.deepEqual(["Ángel", "'Tis So Sweet", "10,000 Reasons", "Боже"].map(letterOf), ["A", "T", "#", "#"]);
+  const polish = Array.from({ length: 5 }, (_, i) => ({ ...SONGS[1], id: `Polish0000${i}`, title: `Pieśń ${i}`, language: "Polish", parentSongId: undefined }));
+  const songs = [...SONGS, ...polish];
+  const pages = browsePages(songs, SITE);
+  const all = pages.map(p => p.body).join("");
+  for (const s of songs) assert.ok(all.includes(`-${s.id}/"`), s.title);
+  assert.ok(pages.some(p => p.path === "/songs/a-z/r"));
+  // a language with a handful of songs gets a page; one song stays on the index
+  assert.ok(pages.some(p => p.path === "/songs/language/polish"));
+  assert.ok(!pages.some(p => p.path === "/songs/language/spanish"));
+  const xml = sitemapXml(songs, SITE);
+  for (const p of pages) assert.ok(xml.includes(`<loc>${p.canonical}</loc>`), p.path);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wc-browse-"));
+  try {
+    writeBrowsePages(dir, shell, songs, SITE);
+    assert.match(fs.readFileSync(path.join(dir, "songs", "a-z", "r", "index.html"), "utf8"), /<link rel="canonical" href="https:\/\/example\.test\/songs\/a-z\/r\/">/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

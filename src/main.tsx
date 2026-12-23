@@ -25,6 +25,7 @@ import { PreviewSubmission } from "./pages/PreviewSubmission";
 import { Terms } from "./pages/Terms";
 import { Writer } from "./pages/Writer";
 import { Collection } from "./pages/Collection";
+import { Browse } from "./pages/Browse";
 import { COLLECTIONS } from "./collections.mjs";
 import { CallForSongs } from "./pages/CallForSongs";
 import { LeadWorship } from "./pages/LeadWorship";
@@ -62,6 +63,7 @@ createRoot(document.getElementById("root")).render(
               <Route path="/" element={<Home />} />
               <Route path="/songs" element={<Songs />} />
               {COLLECTIONS.map(c => <Route key={c.slug} path={c.path} element={<Collection slug={c.slug} />} />)}
+              {["/songs/a-z", "/songs/a-z/:letter", "/songs/language/:slug"].map(p => <Route key={p} path={p} element={<Browse />} />)}
               <Route path="/new" element={<New />} />
               <Route path="/listen" element={<Listen />} />
               <Route path="/songs/:id" element={<SongPage />} />
