@@ -14,7 +14,7 @@ const SONGS = [
 test("only recently changed sitemap URLs are pinged unless --all", () => {
   const entries = sitemapEntries(sitemapXml(SONGS, "https://example.test"));
   const now = Date.parse("2026-12-12T00:00:00Z");
-  assert.deepEqual(changedUrls(entries, { now }), ["https://example.test/no-ccli/", "https://example.test/songs/new-song-NewSong0001/"]);
+  assert.deepEqual(changedUrls(entries, { now }), ["https://example.test/no-ccli/", "https://example.test/songs/a-z/", "https://example.test/songs/a-z/n/", "https://example.test/songs/new-song-NewSong0001/"]);
   const all = changedUrls(entries, { all: true, now });
   assert.ok(all.includes("https://example.test/"));
   assert.ok(all.includes("https://example.test/songs/old-hymn-OldHymn0001/"));
