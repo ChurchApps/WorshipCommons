@@ -1,0 +1,41 @@
+{
+  "_comment": "Lines every section-heading reader must agree on. Copied with section-names.json into the WorshipCommons and Api tests.",
+  "headings": {
+    "English": { "Verse 1": "verse", "Pre-Chorus 2": "pre_chorus", "Chorus - Two Times": "chorus", "Repeat Introduction": "intro", "Part 1": "part", "Stanza 2": "verse", "Tag": "tag", "Coda": "outro" },
+    "German": { "Einleitung": "intro", "Strophe 1": "verse", "2. Strophe": "verse", "Refrain 2": "chorus", "Kehrvers": "chorus", "Brücke": "bridge", "BRÜCKE (2x)": "bridge", "Teil 2": "part" },
+    "Spanish": { "Introducción": "intro", "Verso 1": "verse", "Estribillo 2": "chorus", "Coro (2 veces)": "chorus", "CORO:": "chorus", "Pre-Coro": "pre_chorus", "Puente": "bridge" },
+    "French": { "Couplet 1": "verse", "Chœur": "chorus", "Pré-refrain": "pre_chorus", "Pont": "bridge", "Refrain (bis)": "chorus" },
+    "Portuguese": { "Introdução": "intro", "Estrofe 3": "verse", "Refrão": "chorus", "Ponte": "bridge" },
+    "Hungarian": { "1. versszak": "verse", "Refrén": "chorus", "Híd": "bridge", "Bevezetés": "intro" },
+    "Russian": { "Вступление": "intro", "Куплет 1": "verse", "2 куплет": "verse", "ПРИПЕВ": "chorus", "Предприпев": "pre_chorus", "Мост": "bridge" },
+    "Albanian": { "Hyrje": "intro", "Strofa 1": "verse", "Refreni": "chorus", "Ura": "bridge" },
+    "Malayalam": { "പല്ലവി": "chorus", "അനുപല്ലവി": "pre_chorus", "ചരണം 1": "verse", "ചരണങ്ങൾ": "verse", "കോറസ്": "chorus" },
+    "Dutch": { "Couplet 2": "verse", "Refrein": "chorus", "Brug": "bridge", "Inleiding": "intro" },
+    "Afrikaans": { "Vers 1": "verse", "Oorgang": "bridge", "Slot": "outro" },
+    "Italian": { "Introduzione": "intro", "Strofa 1": "verse", "Ritornello": "chorus" },
+    "Romanian": { "Strofă 1": "verse", "Refren": "chorus", "Punte": "bridge" },
+    "Slovak": { "Sloha 1": "verse", "Refrén": "chorus" },
+    "Swedish": { "Vers 1": "verse", "Refräng": "chorus", "Brygga": "bridge" },
+    "Maltese": { "Strofa 2": "verse", "Kor": "chorus", "Tmiem": "outro" },
+    "Zulu": { "Ivesi 1": "verse", "Ikhorasi": "chorus" },
+    "Latin": { "Versus 1": "verse" },
+    "Chinese": { "前奏": "intro", "主歌1": "verse", "第一节": "verse", "副歌": "chorus", "桥段": "bridge" },
+    "Hebrew": { "פתיחה": "intro", "בית 1": "verse", "פזמון": "chorus", "גשר": "bridge" }
+  },
+  "lyrics": {
+    "English": ["Part of the family of God", "Two times I called", "One", "Three in One", "Precious Lord", "Versed in love", "Repeat after me", "Twice"],
+    "German": ["Chor der Engel singt", "Teil mein Leben", "Einmal, zweimal, dreimal", "Vers um Vers", "Brücken baut der Herr"],
+    "Spanish": ["Coro de ángeles cantó", "Coro celestial", "Verso a verso", "Parte de mi vida", "Final de los tiempos", "Puente de amor", "Dos veces"],
+    "French": ["Chœurs des anges", "Chœur des anges", "Partie avec toi", "Pont vers le ciel", "Refrains joyeux"],
+    "Portuguese": ["Coro de anjos", "Ponte entre Deus e os homens", "Verso de amor", "Parte do meu ser"],
+    "Hungarian": ["Rész vagyok benned", "Hidat épít az Úr", "Kórusban énekelünk"],
+    "Russian": ["Хор ангелов поёт", "Стих ветер", "Стих", "Часть моя, Господь", "Мостом к небу"],
+    "Albanian": ["Kori i engjëjve", "Hyrja e qiellit", "Pjesa ime"],
+    "Malayalam": ["പല്ലവി പാടുവിൻ", "ചരണങ്ങളിൽ വീഴുന്നു"],
+    "Dutch": ["Deel van uw volk", "Koor van engelen"],
+    "Italian": ["Coro degli angeli", "Parte di me"],
+    "Swedish": ["Del av mig", "Körer sjunger"],
+    "Chinese": ["节", "第一次", "三一", "副歌声中"],
+    "Hebrew": ["בית", "בית אלוהים"]
+  }
+}

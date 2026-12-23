@@ -1,8 +1,10 @@
 // The one runnable check for the package-model helpers: node --test tools/package-model.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import * as fs from "node:fs";
 import { composeMatrix, matrixForLicense, needsCcliReport, rightsMatrixFor } from "../src/rights.ts";
 import { isModernWorship } from "../src/era.ts";
+import { sectionKind } from "../src/sectionNames.ts";
 import { sectionsFor, slidesFor } from "../src/slides.ts";
 import { chartShapes, foldUnlabelled, parseChordPro, rootAt, sectionLabel, semitonesBetween, toNashville, transposeChord, unparen, usesFlats, keyChoices, keyRoots } from "../src/chordpro.ts";
 
@@ -107,6 +109,24 @@ test("double-spaced lyrics with no headings become one Lyrics stanza", () => {
 // "By Our Side" as its writer sent it: parenthesised labels, chord-only intro lines, and a bridge whose lyrics start a new block
 const byOurSide = "(Intro)\n[A / Bm / G / | A / Bm / G]\n\n(Verse 1)\n[A] We won't [Bm] go, if You're not [G] with [A] us\n\n(Chorus x2)\n[G] Your [D]love is [A]constant\n\n(Bridge)\n[G / D / A / Bm | G / D / A]\n\n[G]When the [D]music [A]fades   Still [Bm]by our side\n[G]When we [D]lose our [A]way\n\n(Intro/Instrumental)\n\n(PreChorus)\n[Asus] You've given [Gsus]everything I need";
 const text = line => line.map(g => g.text).join("").trim();
+
+const examples = JSON.parse(fs.readFileSync(new URL("./section-names.examples.json", import.meta.url), "utf8"));
+
+test("section headings are read in every song language, each as the right kind", () => {
+  for (const [language, headings] of Object.entries(examples.headings)) for (const [line, kind] of Object.entries(headings)) {
+    assert.ok(sectionLabel(line), `${language}: ${line}`);
+    assert.equal(sectionKind(line), kind, `${language}: ${line}`);
+  }
+});
+
+test("a lyric that starts with or resembles a section name stays a lyric", () => {
+  for (const [language, lines] of Object.entries(examples.lyrics)) for (const line of lines) assert.equal(sectionLabel(line), null, `${language}: ${line}`);
+});
+
+test("a German chart splits into its writer's sections, not lyric lines", () => {
+  const stanzas = parseChordPro("Einleitung\n[Dm]\n\nStrophe 1\n[Dm]Von Propheten vorhergesagt\n\nRefrain 1\nEr konnte eine Million");
+  assert.deepEqual(stanzas.map(s => s.label), ["Einleitung", "Strophe 1", "Refrain 1"]);
+});
 
 test("sectionLabel reads bare and parenthesised labels, never a sung line", () => {
   const labels = {

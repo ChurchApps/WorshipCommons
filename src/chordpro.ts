@@ -1,3 +1,4 @@
+import { isSectionName } from "./sectionNames.ts";
 import type { Song } from "./songs";
 
 export const SHARP = [
@@ -110,10 +111,12 @@ export function foldUnlabelled<T extends { label: string; lines: unknown[] }>(st
 }
 
 // a bare "PRE" is how many charts shorten the pre-chorus; BARE_LABEL only takes it as the whole line, so "Precious" stays a lyric
-const HEADING = "(?:(?:pre[- ]?)?(?:verse|chorus|bridge|refrain|intro(?:duction)?|outro|tag|interlude|ending|coda|instrumental|turnaround|estrofa|strophe|coro)|pre)";
+const HEADING = "(?:(?:pre[- ]?)?(?:verse|chorus|bridge|refrain|intro(?:duction)?|outro|tag|interlude|ending|coda|instrumental|turnaround)|pre)";
 // "Chorus3" counts too: the heading word may run straight into its number
 // "Repeat Chorus" / "REPEAT CHORUS 1" head a repeated section the same way "(Repeat Chorus)" does
 const BARE_LABEL = new RegExp(String.raw`^(?:repeat\s+)?${HEADING}(?:\b|(?=\d))(?:[\s\d.:,/&+()x-]|${HEADING}|one|two|three|four|five|six)*$`, "i");
+// a heading in any language songs are shared in ("Einleitung", "Verso 1"): the whole line, never a lyric that starts with one
+const isHeading = (line: string) => BARE_LABEL.test(line) || isSectionName(line);
 const CHORDS = /\[[^\]]*\]/g;
 const COMMENT_DIRECTIVE = /^\s*\{\s*(?:c|ci|comment|comment_italic)\s*:\s*(.+?)\s*\}\s*$/i;
 
@@ -121,14 +124,14 @@ const COMMENT_DIRECTIVE = /^\s*\{\s*(?:c|ci|comment|comment_italic)\s*:\s*(.+?)\
  * The section label a chart line spells, or null when it's a sung line. A label is a known heading
  * ("Verse 1", "Pre-Chorus", "Chorus3", "Verse 1:"), a ChordPro comment ("{c: Intro}"), or, as writers
  * often mark them, any chord-free line wrapped in parentheses — "(Chorus x2)" reads as "Chorus x2".
- * The API's DuplicateHelper.sectionLabel and the content repo's lib.mjs sectionLabelOf apply the same rule.
+ * Names in other languages come from section-names.json. The API's DuplicateHelper.sectionLabel and the content repo's lib.mjs sectionLabelOf apply the same rule.
  */
 export function sectionLabel(line: string): string | null {
   const comment = line.match(COMMENT_DIRECTIVE);
   if (comment) return tidyLabel(comment[1]) || null;
   const bare = line.replace(CHORDS, "").trim();
   if (/^\(.+\)$/.test(bare) && !line.includes("[")) return unparen(bare);
-  return BARE_LABEL.test(bare) ? tidyLabel(bare) : null;
+  return isHeading(bare) ? tidyLabel(bare) : null;
 }
 
 // harvested lyrics-only files often put a blank line between every line, so each line
@@ -141,7 +144,7 @@ function foldLoneLabels(lines: string[]): Stanza[] {
   const out: Stanza[] = [];
   for (const line of lines) {
     if (isDirective(line)) continue;
-    if (BARE_LABEL.test(unparen(line))) { out.push({ label: unparen(line), lines: [] }); continue; }
+    if (isHeading(unparen(line))) { out.push({ label: unparen(line), lines: [] }); continue; }
     if (!out.length) out.push({ label: "Lyrics", lines: [] });
     out[out.length - 1].lines.push(lineSegments(line));
   }
