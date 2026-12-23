@@ -180,6 +180,7 @@ const ru: Record<string, string> = {
   "Loading…": "Загрузка…",
   "The song library didn't load.": "Библиотека песен не загрузилась.",
   "This song didn't load.": "Эта песня не загрузилась.",
+  "This page didn't load.": "Страница не загрузилась.",
   "Try again": "Повторить",
   "Free for worship": "Бесплатно для поклонения",
   "Words and music by": "Слова и музыка:",

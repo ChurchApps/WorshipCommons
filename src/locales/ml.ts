@@ -180,6 +180,7 @@ const ml: Record<string, string> = {
   "Loading…": "ലോഡ് ചെയ്യുന്നു…",
   "The song library didn't load.": "പാട്ടുശേഖരം ലോഡ് ആയില്ല.",
   "This song didn't load.": "ഈ പാട്ട് ലോഡ് ആയില്ല.",
+  "This page didn't load.": "ഈ പേജ് ലോഡ് ആയില്ല.",
   "Try again": "വീണ്ടും ശ്രമിക്കുക",
   "Free for worship": "ആരാധനയ്ക്ക് സൗജന്യം",
   "Words and music by": "വരികളും സംഗീതവും",

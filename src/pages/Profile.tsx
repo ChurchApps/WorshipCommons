@@ -7,6 +7,7 @@ import { usePageMeta } from "../seo";
 import { useI18n } from "../i18n";
 import type { WriterLink } from "../components/SupportWriter";
 import { EmptyState } from "../components/EmptyState";
+import { LoadError } from "../components/LoadError";
 
 const BIO_MAX = 2000;
 const LINKS_MAX = 5;
@@ -51,7 +52,7 @@ const LinkRows: React.FC<LinkRowsProps> = (props) => {
 export const Profile: React.FC = () => {
   const { t } = useI18n();
   usePageMeta(t("Writer profile — WorshipCommons"));
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [bio, setBio] = useState("");
@@ -60,16 +61,21 @@ export const Profile: React.FC = () => {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    if (!user) return;
+  const load = () => {
+    setFailed(false);
     wcGet("/authors/mine", true).then((mine: Profile) => {
       setProfile(mine || {});
       setBio(mine?.bio || "");
       setLinks(mine?.links?.length ? mine.links : [{ ...blank }]);
       setSupportLinks(mine?.supportLinks?.length ? mine.supportLinks : [{ ...blank }]);
-    }).catch(() => setProfile({}));
-  }, [user]);
+    }).catch(() => {
+      if (!localStorage.getItem("wcJwt")) logout(); // the sign-in expired: back to the login page
+      else setFailed(true);
+    });
+  };
+  useEffect(() => { if (user) load(); }, [user]);
 
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
 
@@ -103,7 +109,8 @@ export const Profile: React.FC = () => {
         <p className="lede">{t("This is what churches see when they follow your name from one of your songs.")}</p>
       </div>
 
-      {!profile && <p>{t("Loading…")}</p>}
+      {failed && <LoadError message={t("This page didn't load.")} onRetry={load} />}
+      {!profile && !failed && <p>{t("Loading…")}</p>}
 
       {profile && !profile.id && (
         <EmptyState testId="no-writer-page" message={t("You’ll have a writer page once one of your songs is live and credits you on your own.")} to="/upload" action={t("Share a song")}>

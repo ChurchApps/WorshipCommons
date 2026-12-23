@@ -12,12 +12,12 @@
       "specs": ["discovery.spec.ts", "library.spec.ts", "song-rank.spec.ts", "catalog-load.spec.ts", "demo-search-filters.spec.ts", "demo-start-here.spec.ts", "demo-meter.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "cover-art.spec.ts"]
     },
     "new": {
-      "src": ["src/pages/New.tsx"],
-      "specs": ["new-songs.spec.ts", "demo-spa-routes.spec.ts"]
+      "src": ["src/pages/New.tsx", "src/components/LoadError.tsx"],
+      "specs": ["load-errors.spec.ts", "new-songs.spec.ts", "demo-spa-routes.spec.ts"]
     },
     "listen": {
-      "src": ["src/pages/Listen.tsx"],
-      "specs": ["listen.spec.ts"]
+      "src": ["src/pages/Listen.tsx", "src/components/LoadError.tsx"],
+      "specs": ["load-errors.spec.ts", "listen.spec.ts"]
     },
     "song": {
       "src": ["src/pages/SongPage.tsx", "src/components/SongHero.tsx", "src/components/AboutPanel.tsx", "src/components/RightsPanel.tsx", "src/components/SourcesPanel.tsx", "src/components/ChordDiagram.tsx", "src/components/ScriptureConnection.tsx", "src/components/LicenseBadge.tsx", "src/components/AddToSetlist.tsx", "src/rights.ts", "src/bible.ts", "src/pipeline.ts", "src/styles/song.css"],
@@ -52,12 +52,12 @@
       "specs": ["preview.spec.ts"]
     },
     "mySongs": {
-      "src": ["src/pages/MySongs.tsx"],
-      "specs": ["co-publishers.spec.ts", "upload-*.spec.ts", "demo-change-proposals.spec.ts", "demo-submission-type.spec.ts", "demo-writer-profile.spec.ts", "transcribe.spec.ts"]
+      "src": ["src/pages/MySongs.tsx", "src/components/LoadError.tsx"],
+      "specs": ["load-errors.spec.ts", "co-publishers.spec.ts", "upload-*.spec.ts", "demo-change-proposals.spec.ts", "demo-submission-type.spec.ts", "demo-writer-profile.spec.ts", "transcribe.spec.ts"]
     },
     "profile": {
-      "src": ["src/pages/Profile.tsx", "src/components/SupportWriter.tsx"],
-      "specs": ["profile-empty-writer-page.spec.ts", "demo-writer-profile.spec.ts", "demo-writer-support.spec.ts"]
+      "src": ["src/pages/Profile.tsx", "src/components/LoadError.tsx", "src/components/SupportWriter.tsx"],
+      "specs": ["load-errors.spec.ts", "profile-empty-writer-page.spec.ts", "demo-writer-profile.spec.ts", "demo-writer-support.spec.ts"]
     },
     "writer": {
       "src": ["src/pages/Writer.tsx", "src/components/CreditLinks.tsx", "src/credits.mjs"],

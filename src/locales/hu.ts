@@ -180,6 +180,7 @@ const hu: Record<string, string> = {
   "Loading…": "Betöltés…",
   "The song library didn't load.": "Az énekgyűjtemény nem töltődött be.",
   "This song didn't load.": "Ez az ének nem töltődött be.",
+  "This page didn't load.": "Ez az oldal nem töltődött be.",
   "Try again": "Újra",
   "Free for worship": "Ingyenes a dicsőítéshez",
   "Words and music by": "Szöveg és zene:",

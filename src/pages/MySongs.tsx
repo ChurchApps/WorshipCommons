@@ -6,6 +6,7 @@ import { usePageMeta } from "../seo";
 import { useI18n } from "../i18n";
 import { NEW_PACKAGE_TYPES, type SongPayloadDetail } from "../components/SongForm";
 import { EmptyState } from "../components/EmptyState";
+import { LoadError } from "../components/LoadError";
 
 interface Submission {
   id: string;
@@ -69,25 +70,32 @@ const typeOf = (s: Submission) => s.type || s.payload?.type || (s.isNewAsset ===
 export const MySongs: React.FC = () => {
   const { t } = useI18n();
   usePageMeta(t("My songs — WorshipCommons"));
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const [subs, setSubs] = useState<Submission[] | null>(null);
   const [downloads, setDownloads] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState("");
   const [confirming, setConfirming] = useState("");
   const [tab, setTab] = useState("all");
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const [mine, assets] = await Promise.all([wcGet("/submissions/mine", true), wcGet("/assets/mine", true).catch((): { id: string; name: string; status: string; downloadCount: number; publishedAt?: string }[] => [])]);
-    // a song an admin made you a co-publisher of has no submission of yours; list it as live
-    const subbed = new Set((mine || []).map((s: Submission) => s.assetId));
-    const coPublished: Submission[] = (assets || []).filter((a: { id: string; status: string }) => a.status === "published" && !subbed.has(a.id))
-      .map((a: { id: string; name: string; publishedAt?: string }) => ({ id: `asset-${a.id}`, assetId: a.id, assetName: a.name, status: "approved", type: "new", createdAt: a.publishedAt }));
-    setSubs([...(mine || []), ...coPublished]);
-    setDownloads(Object.fromEntries((assets || []).map((a: { id: string; downloadCount: number }) => [a.id, a.downloadCount])));
+    setFailed(false);
+    try {
+      const [mine, assets] = await Promise.all([wcGet("/submissions/mine", true), wcGet("/assets/mine", true)]);
+      // a song an admin made you a co-publisher of has no submission of yours; list it as live
+      const subbed = new Set((mine || []).map((s: Submission) => s.assetId));
+      const coPublished: Submission[] = (assets || []).filter((a: { id: string; status: string }) => a.status === "published" && !subbed.has(a.id))
+        .map((a: { id: string; name: string; publishedAt?: string }) => ({ id: `asset-${a.id}`, assetId: a.id, assetName: a.name, status: "approved", type: "new", createdAt: a.publishedAt }));
+      setSubs([...(mine || []), ...coPublished]);
+      setDownloads(Object.fromEntries((assets || []).map((a: { id: string; downloadCount: number }) => [a.id, a.downloadCount])));
+    } catch {
+      if (!localStorage.getItem("wcJwt")) logout(); // the sign-in expired: back to the login page
+      else setFailed(true);
+    }
   }, []);
 
-  useEffect(() => { if (user) load().catch(() => setSubs([])); }, [user, load]);
+  useEffect(() => { if (user) load(); }, [user, load]);
 
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
 
@@ -112,7 +120,8 @@ export const MySongs: React.FC = () => {
         <p className="hint" style={{ marginTop: 12 }}><Link to="/profile" data-testid="writer-profile-link">{t("Writer profile")}</Link></p>
       </div>
 
-      {!subs && <p>{t("Loading…")}</p>}
+      {failed && <LoadError message={t("This page didn't load.")} onRetry={load} />}
+      {!subs && !failed && <p>{t("Loading…")}</p>}
       {subs?.length === 0 && <EmptyState testId="no-submissions" message={t("Nothing here yet.")} to="/upload" action={t("Share your first song")} />}
       {subs && subs.length > 0 && (
         <div className="chip-row" role="tablist" data-testid="my-song-tabs" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "24px 0 20px" }}>

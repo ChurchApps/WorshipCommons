@@ -180,6 +180,7 @@ const pt: Record<string, string> = {
   "Loading…": "Carregando…",
   "The song library didn't load.": "A biblioteca de cânticos não carregou.",
   "This song didn't load.": "Esta canção não carregou.",
+  "This page didn't load.": "Esta página não carregou.",
   "Try again": "Tentar de novo",
   "Free for worship": "Gratuita para a adoração",
   "Words and music by": "Letra e música de",

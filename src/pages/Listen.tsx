@@ -5,6 +5,7 @@ import { published } from "./New";
 import { libraryIds, setInLibrary } from "../library";
 import { useAuth } from "../auth";
 import { usePageMeta } from "../seo";
+import { LoadError } from "../components/LoadError";
 import { useI18n } from "../i18n";
 import { coverSvg } from "../cover.mjs";
 
@@ -27,13 +28,16 @@ export const Listen: React.FC = () => {
   const [started, setStarted] = useState(false); // browsers block autoplay until the first press
   const audio = useRef<HTMLAudioElement>(null);
 
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
     // keep the first shuffle — a second load (StrictMode) must not reorder the queue mid-song
     loadSongs().then(all => setQueue(q => q ?? shuffle(all
       .filter(s => s.language === "English" && published(s) && isModernWorship(s) && recordingUrlOf(s))
       .sort((a, b) => songRecency(b) - songRecency(a))
-      .slice(0, POOL)))).catch(() => setQueue(q => q ?? []));
-  }, []);
+      .slice(0, POOL)))).catch(() => setFailed(true));
+  };
+  useEffect(load, []);
   useEffect(() => { if (user) libraryIds().then(setSaved); }, [user]);
 
   const song = queue?.[i];
@@ -76,7 +80,8 @@ export const Listen: React.FC = () => {
         <h1>{t("New songs from writers, shuffled.")}</h1>
       </div>
 
-      {!queue && <p>{t("Loading…")}</p>}
+      {failed && <LoadError message={t("The song library didn't load.")} onRetry={load} />}
+      {!queue && !failed && <p>{t("Loading…")}</p>}
       {queue?.length === 0 && <p data-testid="listen-empty">{t("No songs found")}</p>}
 
       {song && (
