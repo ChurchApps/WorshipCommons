@@ -49,7 +49,8 @@ const LANG_ISO = {
   Romanian: "ro",
   Chinese: "zh",
   Slovak: "sk",
-  Maltese: "mt"
+  Maltese: "mt",
+  Hebrew: "he"
 };
 export const langIso = (name) => LANG_ISO[name] || "";
 

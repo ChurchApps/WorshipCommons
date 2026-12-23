@@ -56,6 +56,15 @@ const sq: Record<string, string> = {
   "Albanian": "Shqip",
   "Malayalam": "Malajalamisht",
   "Latin": "Latinisht",
+  "Afrikaans": "Afrikanisht",
+  "Chinese": "Kinezisht",
+  "Dutch": "Holandisht",
+  "Hebrew": "Hebraisht",
+  "Italian": "Italisht",
+  "Maltese": "Maltisht",
+  "Romanian": "Rumanisht",
+  "Slovak": "Sllovakisht",
+  "Swedish": "Suedisht",
   "Zulu": "Zulu",
 
   // home

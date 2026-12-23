@@ -426,12 +426,12 @@ export const LeadWorship: React.FC = () => {
         {seg && stanza && (
           <>
             <p className="lead-stanza-label" data-testid="lead-stanza">{seg.label}</p>
-            <p className="lead-line cur" data-testid="lead-line">
+            <p className="lead-line cur" dir="auto" data-testid="lead-line">
               {stanza.lines[shownLine]?.map((w, wi) => (
                 <span key={wi} className={curLine === shownLine && wi === curWord ? "on" : curLine === shownLine && wi < curWord ? "sung" : ""}>{w.text}{" "}</span>
               ))}
             </p>
-            <p className="lead-line next" data-testid="lead-next">
+            <p className="lead-line next" dir="auto" data-testid="lead-next">
               {(nextLineWords || nextStanzaFirst)?.map(w => w.text).join(" ")}
               {!nextLineWords && nextStanzaFirst && <small> · {nextSeg!.label}</small>}
             </p>
