@@ -22,6 +22,8 @@ interface Profile {
   supportLinks: WriterLink[];
 }
 
+const firstLinks = (...lists: unknown[]) => lists.map(parseWriterLinks).find(l => l.length) || [];
+
 const matchesWriter = (song: Song, q: string) => {
   const writer = (song.writer || "").toLowerCase();
   if (writer === q) return true;
@@ -63,18 +65,21 @@ export const Writer: React.FC = () => {
         setSongs(person.songs.map(x => x.song));
         // single-song people are noindex in the prerender too; set it after the crawl policy has run
         if (!person.indexable) setRobots("noindex, follow");
-        // a song this person wrote alone carries their bio, and its author id holds the profile a writer claimed
+        // the profile is found by name, so a writer with only co-written songs has one too. A song this person wrote
+        // alone also carries a bio, and its author id finds the profile claimed under another spelling. Either record can be
+        // empty, so each field comes from the first one that has it
+        const named: AuthorRecord | null = await wcGet(`/authors/by-name?name=${encodeURIComponent(person.name)}`).catch((): null => null);
         const own = person.songs.find(x => x.role === "writer" && creditParts(x.song.writer).filter(c => c.person).length === 1);
-        if (own) {
-          const detail: Song | null = await loadSong(own.song.id).catch((): null => null);
-          const raw: AuthorRecord | null = detail?.authorId ? await wcGet(`/authors/${encodeURIComponent(detail.authorId)}`).catch((): null => null) : null;
+        if (own || named?.id) {
+          const detail: Song | null = own ? await loadSong(own.song.id).catch((): null => null) : null;
+          const solo: AuthorRecord | null = detail?.authorId && detail.authorId !== named?.id ? await wcGet(`/authors/${encodeURIComponent(detail.authorId)}`).catch((): null => null) : null;
           if (!live) return;
           setProfile({
             name: person.name,
-            bio: raw?.bio || detail?.writerBio || undefined,
-            portraitUrl: raw?.portraitUrl || detail?.writerPortraitUrl || undefined,
-            links: parseWriterLinks(raw?.links),
-            supportLinks: parseWriterLinks(raw?.supportLinks)
+            bio: named?.bio || solo?.bio || detail?.writerBio || undefined,
+            portraitUrl: named?.portraitUrl || solo?.portraitUrl || detail?.writerPortraitUrl || undefined,
+            links: firstLinks(named?.links, solo?.links),
+            supportLinks: firstLinks(named?.supportLinks, solo?.supportLinks)
           });
         }
         return;

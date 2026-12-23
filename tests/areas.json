@@ -61,7 +61,7 @@
     },
     "writer": {
       "src": ["src/pages/Writer.tsx", "src/components/CreditLinks.tsx", "src/credits.mjs"],
-      "specs": ["demo-writer-profile.spec.ts", "demo-writer-support.spec.ts", "song.spec.ts"]
+      "specs": ["co-writer-profile.spec.ts", "demo-writer-profile.spec.ts", "demo-writer-support.spec.ts", "song.spec.ts"]
     },
     "library-saved": {
       "src": ["src/pages/Library.tsx", "src/library.ts"],
