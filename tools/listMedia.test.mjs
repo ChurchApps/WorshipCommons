@@ -37,4 +37,7 @@ test("list media is built from the package directory and the parent", () => {
   assert.equal(child.demoAudioUrl, "https://content.churchapps.org/commons/songs/es/cariñoso-salvador-child0000001/sources/master/song.mp3");
   assert.equal(child.writerPortraitUrl, "https://content.churchapps.org/commons/writers/john-newton/portrait.jpg");
   assert.equal(detail.artUrl, "https://cdn.example/already.webp");
+  // The API can send fileUrls.art on list rows (artUrl already set) without also sending thumb;
+  // the thumb must still get filled in, or every song list renders a broken image for that row.
+  assert.equal(detail.thumbUrl, "https://content.churchapps.org/commons/songs/en/kept-kept00000001/output/composition/cover-thumb.webp");
 });
