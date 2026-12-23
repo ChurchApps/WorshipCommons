@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { loadSong, Song, songPath } from "../songs";
 import {
-  chordProFor, createSetlist, decodeShare, defaultOrder, durationSeconds, formatMinutes, isShareAlike, keyChoices,
+  chordProFor, createSetlist, decodeShare, defaultOrder, durationSeconds, formatMinutes, isShareAlike,
   licenseLineFor, packFilesFor, sectionLabels, sharePayload, shareUrl, transposedSections, updateSetlist, useSetlists, type Setlist, type SetlistItem
 } from "../setlists";
-import { chartShapes, unparen } from "../chordpro";
+import { chartShapes, keyChoices, unparen } from "../chordpro";
 import { licenseNotice } from "../licenses";
 import { makeZip, textEntry } from "../zip";
 import { downloadFile, exportFreeShow, exportOpenLyrics, exportPptx, exportProPresenter, slug, type ExportFile, type ExportItem } from "../exports";
@@ -96,7 +96,7 @@ const ItemRow: React.FC<ItemRowProps> = (props) => {
   }
   if (!song) return <div className="card setlist-item" data-testid="setlist-item" data-song={props.item.songId}><p className="hint">{t("Loading…")}</p></div>;
 
-  const keys = keyChoices(song);
+  const keys = keyChoices(song, props.item.key);
   const picks = (props.item.order ?? defaultOrder(song)).map(unparen);
   const labels = sectionLabels(song);
   const { keyLabel, shapeLabel } = chartShapes(song, props.item.key, props.item.capo);

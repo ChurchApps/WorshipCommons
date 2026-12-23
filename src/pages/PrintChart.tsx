@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { idOf, songPath } from "../songs";
-import { parseChordPro, transposeChord, chartShapes } from "../chordpro";
+import { parseChordPro, splitKey, toNashville, transposeChord, chartShapes } from "../chordpro";
 import { useSong } from "../useSong";
 import { usePageMeta } from "../seo";
 import { useI18n } from "../i18n";
@@ -17,6 +17,7 @@ export const PrintChart: React.FC = () => {
   const { song, notFound, loadError, retry } = useSong(id);
   const [size, setSize] = useState(16);
   const [cols, setCols] = useState(1);
+  const nashville = params.get("nashville") === "1";
   const [chords, setChords] = useState(params.get("chords") !== "0");
   const stanzas = useMemo(() => song?.chordPro ? parseChordPro(song.chordPro) : [], [song]);
   usePageMeta(song ? t("{title} — chord chart | WorshipCommons", { title: song.title }) : "WorshipCommons");
@@ -27,6 +28,8 @@ export const PrintChart: React.FC = () => {
 
   const capo = Math.min(11, Math.max(0, Number(params.get("capo")) || 0));
   const { keyLabel, shapeLabel, dispShift, useFlats } = chartShapes(song, params.get("key") || "", capo);
+  const origRoot = splitKey(song.songKey).root;
+  const showChord = (chord: string) => (nashville ? toNashville(chord, origRoot) : transposeChord(chord, dispShift, useFlats));
   const layers = layerLines(song);
 
   return (
@@ -52,7 +55,13 @@ export const PrintChart: React.FC = () => {
         <Link to={songPath(song)}>{t("← Back to song")}</Link>
       </div>
       <h1 style={{ marginBottom: 4 }}>{song.title}</h1>
-      <p style={{ marginBottom: 24 }}>{song.writer} · {t("Key of {key}", { key: keyLabel })}{capo ? ` · ${t("Capo {n} — {root} shapes", { n: capo, root: shapeLabel })}` : ""} · {song.bpm} BPM · {song.timeSignature}</p>
+      <p style={{ marginBottom: 24 }}>{[
+        song.writer,
+        song.songKey && t("Key of {key}", { key: keyLabel }),
+        capo ? t("Capo {n} — {root} shapes", { n: capo, root: shapeLabel }) : "",
+        song.bpm && `${song.bpm} BPM`,
+        song.timeSignature
+      ].filter(Boolean).join(" · ")}</p>
       <div style={cols === 2 ? { columns: 2, columnGap: 48 } : undefined}>
         {stanzas.map((stanza, si) => (
           <section className="print-stanza" key={si} style={{ marginBottom: 24 }}>
@@ -61,7 +70,7 @@ export const PrintChart: React.FC = () => {
               <p key={li} style={{ margin: "0 0 6px" }}>
                 {segments.map((seg, gi) => (
                   <span className="print-seg" key={gi}>
-                    {chords && <span className="print-chord">{seg.chord ? transposeChord(seg.chord, dispShift, useFlats) : " "}</span>}
+                    {chords && <span className="print-chord">{seg.chord ? showChord(seg.chord) : " "}</span>}
                     <span>{seg.text || " "}</span>
                   </span>
                 ))}

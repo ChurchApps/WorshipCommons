@@ -429,7 +429,7 @@ export const Songs: React.FC = () => {
                         : <Link to={songPath(s)} className="t-cover" tabIndex={-1} aria-hidden="true" dangerouslySetInnerHTML={{ __html: coverSvg(s, 96, 96) }} />}
                       <div className="t-main">
                         <Link to={songPath(s)}>{s.title}</Link>
-                        <span>{s.writer} • {s.year}{s.scripture ? ` • ${s.scripture}` : ""}{hasStemsPack(s) ? <> • <b className="mt-flag">stems</b></> : null}</span>
+                        <span>{s.writer}{s.year ? ` • ${s.year}` : ""}{s.scripture ? ` • ${s.scripture}` : ""}{hasStemsPack(s) ? <> • <b className="mt-flag">stems</b></> : null}</span>
                         <span className="t-stats" data-testid="song-stats">{t("{n} downloads", { n: (s.downloadCount || 0).toLocaleString() })}{(s.saveCount || 0) > 0 ? ` · ${t("{n} saves", { n: (s.saveCount as number).toLocaleString() })}` : ""}</span>
                         {/* why this row leads — hymnal prior and completeness, not star ratings */}
                         {reasons.length > 0 && <span className="t-reason" data-testid="rank-reason">{reasons.join(" · ")}</span>}

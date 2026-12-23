@@ -458,3 +458,23 @@ test("homepage links popular and new songs so crawlers reach them from the most-
   assert.match(html, /<h2>Just added<\/h2>/);
   assert.doesNotMatch(homePage(shell, SITE), /Popular songs/);
 });
+
+test("a song with no year, tempo or key does not print null", () => {
+  const bare = { ...SONGS[2], year: null, bpm: null, songKey: null };
+  const html = songPage(shell, bare, [bare], SITE);
+  assert.doesNotMatch(html, /null|undefined/);
+  assert.doesNotMatch(songBody(bare), /Key of|BPM/);
+  const ld = jsonLdOf(html);
+  assert.ok(!("copyrightYear" in ld) && !("musicalKey" in ld));
+});
+
+test("each song page names the license the song carries", () => {
+  const cc = { ...SONGS[2], license: "CC-BY", licenseUrl: "https://creativecommons.org/licenses/by/3.0/" };
+  assert.equal(jsonLdOf(songPage(shell, cc, [cc], SITE)).license, "https://creativecommons.org/licenses/by/3.0/");
+  assert.equal(jsonLdOf(songPage(shell, { ...cc, licenseUrl: null }, [cc], SITE)).license, "https://creativecommons.org/licenses/by/4.0/");
+  const body = songBody(cc);
+  assert.match(body, /License: <a href="https:\/\/creativecommons\.org\/licenses\/by\/3\.0\/">CC BY<\/a>/);
+  assert.doesNotMatch(body, /Shared through WorshipCommons|keeps commercial rights/);
+  const custom = { ...SONGS[2], license: "larry-holder", licenseUrl: null };
+  assert.equal(jsonLdOf(songPage(shell, custom, [custom], SITE)).license, "https://larryholdermusic.org/copyright.html");
+});

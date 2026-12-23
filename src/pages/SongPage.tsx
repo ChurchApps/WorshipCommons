@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { idOf, coverOf, fileUrl, kitFile, canLead, leadFiles, listedMidi, loadSongPage, recordingUrlOf, resolveLead, Song, SongPageData, songPath } from "../songs";
-import { parseChordPro, transposeChord, toNashville, splitKey, noteIndex, KEY_CHOICES, FLAT_KEYS, chartShapes, rootAt, semitonesBetween } from "../chordpro";
+import { parseChordPro, transposeChord, toNashville, splitKey, noteIndex, keyRoots, usesFlats, chartShapes, rootAt, semitonesBetween } from "../chordpro";
 import { loadTune, parseMidi, TunePlayer } from "../midiPlayer";
 import { playPitch, setMetronomeBpm, startMetronome, stopMetronome } from "../practice";
 import { abcKeyRoot, abcTitle, abcVoices, melodyOnly, soloVoice, stripLyrics, titlesMatch } from "../abc";
@@ -232,7 +232,7 @@ export const SongPage: React.FC = () => {
 
   usePageMeta(
     song ? t("{title} — free chords and lyrics | WorshipCommons", { title: song.title }) : "WorshipCommons",
-    song ? t("Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.", { title: song.title, writer: song.writer, year: song.year }) : undefined
+    song ? t(song.year ? "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship." : "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.", { title: song.title, writer: song.writer, year: song.year }) : undefined
   );
 
   if (loadError) {
@@ -248,7 +248,7 @@ export const SongPage: React.FC = () => {
   const { keyLabel, shift, dispShift, useFlats } = chartShapes(song, selectedKey, capo);
   const selRoot = splitKey(keyLabel).root;
   // ± stepper walks the same 12 roots the key select offers
-  const handleBumpKey = (n: number) => setSelectedKey(rootAt(selRoot, n) + keySuffix);
+  const handleBumpKey = (n: number) => setSelectedKey(rootAt(selRoot, n, keySuffix) + keySuffix);
   const signedShift = shift > 6 ? shift - 12 : shift;
   // metronome follows the tempo slider; rate is 100 when there is no tune to slow down
   const practiceBpm = Math.round((song.bpm || 100) * rate / 100);
@@ -318,7 +318,7 @@ export const SongPage: React.FC = () => {
     wcPost(`/assets/${song.id}/download`, {}).then(resp => { if (resp?.downloadCount != null) setCount(resp.downloadCount); }).catch(() => {});
   };
 
-  const printHref = `${songPath(song)}/print?key=${encodeURIComponent(keyLabel)}${capo ? `&capo=${capo}` : ""}${showChords ? "" : "&chords=0"}`;
+  const printHref = `${songPath(song)}/print?key=${encodeURIComponent(keyLabel)}${capo ? `&capo=${capo}` : ""}${showChords ? "" : "&chords=0"}${nashville ? "&nashville=1" : ""}`;
   const sheetHref = `${songPath(song)}/sheet?key=${encodeURIComponent(keyLabel)}`;
   const hasSheet = !!(song.sheetPdfUrl || song.abcUrl || song.midiUrl);
 
@@ -326,7 +326,8 @@ export const SongPage: React.FC = () => {
   const parent = data.family.find(f => f.id === song.parentSongId) || null;
   const relatives = data.family.filter(f => f.id !== song.id && f.language === song.language);
   const translations = data.family.filter(f => f.id !== song.id && f.language !== song.language);
-  const rowSub = (r: Song) => (r.id === parent?.id ? `${t("Original")} · ${r.writer}, ${r.year}` : r.relationLabel || `${r.writer}, ${r.year}`);
+  const byline = (r: Song) => [r.writer, r.year].filter(Boolean).join(", ");
+  const rowSub = (r: Song) => (r.id === parent?.id ? `${t("Original")} · ${byline(r)}` : r.relationLabel || byline(r));
   // a translation plays its parent's recording (the file lives in the parent's package): say what language the vocal is in
   const sharedRecording = parent && recordingUrl && !recordingUrl.includes(song.id) ? parent : null;
 
@@ -378,13 +379,13 @@ export const SongPage: React.FC = () => {
                 <>
                   <label className="ctl" htmlFor="transpose">{t("Key")}
                     <select id="transpose" value={selRoot} onChange={e => setSelectedKey(e.target.value + keySuffix)}>
-                      {KEY_CHOICES.map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
+                      {keyRoots(keySuffix, origRoot, selRoot).map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
                     </select>
                   </label>
                   <label className="ctl" htmlFor="capo">{t("Capo")}
                     <select id="capo" value={capo} onChange={e => setCapo(Number(e.target.value))}>
                       <option value={0}>0</option>
-                      {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{t("{n} — {root} shapes", { n, root: rootAt(selRoot, -n) + keySuffix })}</option>)}
+                      {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{t("{n} — {root} shapes", { n, root: rootAt(selRoot, -n, keySuffix) + keySuffix })}</option>)}
                     </select>
                   </label>
                   <div className="ctl"><span id="transpose-label">{t("Transpose")}</span>
@@ -436,7 +437,7 @@ export const SongPage: React.FC = () => {
                               ? <b className="c" tabIndex={0} onMouseEnter={() => setPop(k)} onMouseLeave={() => setPop("")} onFocus={() => setPop(k)} onBlur={() => setPop("")} onClick={() => setPop(pop === k ? "" : k)}>{showChord(seg.chord)}</b>
                               : <b className="c"> </b>}
                             {/* guitar gets the capo shape on the page; piano gets the sounding chord */}
-                            {pop === k && seg.chord && <ChordDiagram guitar={transposeChord(seg.chord, dispShift, useFlats)} piano={transposeChord(seg.chord, shift, FLAT_KEYS.has(selRoot))} />}
+                            {pop === k && seg.chord && <ChordDiagram guitar={transposeChord(seg.chord, dispShift, useFlats)} piano={transposeChord(seg.chord, shift, usesFlats(selRoot, keySuffix))} />}
                             <span className="t">{seg.text || " "}</span>
                           </span>
                         );

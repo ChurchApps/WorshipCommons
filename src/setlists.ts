@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KEY_CHOICES, chartShapes, noteIndex, parseChordPro, splitKey, transposeChord, unparen, type Stanza } from "./chordpro";
+import { chartShapes, parseChordPro, transposeChord, unparen, type Stanza } from "./chordpro";
 import { licenseNotice } from "./licenses";
 import { sectionsFor, slidesFor } from "./slides";
 import { songPath, type Song } from "./songs";
@@ -172,14 +172,6 @@ export function chordProFor(song: Song, key: string, capo: number, order?: strin
   if (song.timeSignature) head.push(`{time: ${song.timeSignature}}`);
   const body = transposedSections(song, key, capo, order).map(st => [st.label, ...st.lines.map(line => line.map(seg => (seg.chord ? `[${seg.chord}]` : "") + seg.text).join(""))].join("\n"));
   return [head.join("\n"), ...body].join("\n\n") + "\n";
-}
-
-/** Key choices for the picker: the package's published keys first, every other root as a preview. */
-export function keyChoices(song: Pick<Song, "songKey" | "publishedKeys" | "recommendedKey">): { published: string[]; preview: string[] } {
-  const { suffix } = splitKey(song.songKey);
-  const published = [...new Set((song.publishedKeys?.length ? song.publishedKeys : [song.songKey, song.recommendedKey]).filter(Boolean) as string[])];
-  const roots = new Set(published.map(k => noteIndex(splitKey(k).root)));
-  return { published, preview: KEY_CHOICES.filter(k => !roots.has(noteIndex(k))).map(k => k + suffix) };
 }
 
 export const isShareAlike = (song: Pick<Song, "license">) => /-SA$/.test(song.license || "");

@@ -174,6 +174,7 @@ const ru: Record<string, string> = {
   // song page
   "{title} — free chords and lyrics | WorshipCommons": "{title} — бесплатные аккорды и текст | WorshipCommons",
   "Free chord chart, lyrics, and melody for {title} ({writer}, {year}). Transpose to any key, print it, project it, and sing it in worship.": "Бесплатные аккорды, текст и мелодия песни «{title}» ({writer}, {year}). Транспонируйте в любую тональность, печатайте, выводите на экран и пойте на богослужении.",
+  "Free chord chart, lyrics, and melody for {title} ({writer}). Transpose to any key, print it, project it, and sing it in worship.": "Бесплатные аккорды, текст и мелодия песни «{title}» ({writer}). Транспонируйте в любую тональность, печатайте, выводите на экран и пойте на богослужении.",
   "Song not found.": "Песня не найдена.",
   "← All songs": "← Все песни",
   "Loading…": "Загрузка…",

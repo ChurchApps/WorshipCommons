@@ -20,3 +20,11 @@ test("Nashville numbers toggle swaps chord names for degrees", async ({ page, re
   await page.uncheck("#nashville-toggle");
   await expect(chords.first()).toHaveText("A");
 });
+
+test("the printed chart keeps the Nashville numbers", async ({ page, request }) => {
+  await page.goto(`/songs/${await songIdByTitle(request, "Amazing Grace")}`);
+  await page.check("#nashville-toggle");
+  await page.getByRole("link", { name: "Chord chart (print)" }).click();
+  await expect(page).toHaveURL(/nashville=1/);
+  await expect(page.locator(".print-chord").filter({ hasText: /^4$/ }).first()).toBeVisible();
+});
