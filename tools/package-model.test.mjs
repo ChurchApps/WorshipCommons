@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { composeMatrix, matrixForLicense, needsCcliReport, rightsMatrixFor } from "../src/rights.ts";
 import { isModernWorship } from "../src/era.ts";
 import { sectionsFor, slidesFor } from "../src/slides.ts";
-import { chartShapes, foldUnlabelled, parseChordPro, rootAt, sectionLabel, semitonesBetween, toNashville, transposeChord, unparen, usesFlats, keyRoots } from "../src/chordpro.ts";
+import { chartShapes, foldUnlabelled, parseChordPro, rootAt, sectionLabel, semitonesBetween, toNashville, transposeChord, unparen, usesFlats, keyChoices, keyRoots } from "../src/chordpro.ts";
 
 test("Lead worship folds an unlabelled timing block into the labelled stanza before it", () => {
   const st = (label, ...lines) => ({ label, lines });
@@ -237,4 +237,28 @@ test("minor songs offer minor key names", () => {
   ]);
   assert.ok(keyRoots("").includes("Db"));
   assert.equal(chartShapes({ songKey: "Am" }, "Am", 1).shapeLabel, "G#m");
+});
+
+test("key pickers keep the key in use under its own spelling", () => {
+  const abm = keyRoots("m", "Ab", "Ab");
+  assert.ok(abm.includes("Ab"));
+  assert.ok(!abm.includes("G#"));
+  assert.equal(abm.length, 12);
+  // another key picked: the song's own key is still listed as the song spells it
+  assert.ok(keyRoots("m", "Ab", "A").includes("Ab"));
+  const csm = keyRoots("m", "C#", "C#");
+  assert.ok(csm.includes("C#"));
+  assert.ok(!csm.includes("Db"));
+  // nothing picked yet
+  assert.deepEqual(keyRoots("m", "C", ""), keyRoots("m"));
+
+  const all = c => [...c.published, ...c.preview];
+  const saved = all(keyChoices({ songKey: "Am" }, "Dbm"));
+  assert.ok(saved.includes("Dbm"));
+  assert.ok(!saved.includes("C#m"));
+  assert.equal(saved.length, 12);
+  assert.ok(all(keyChoices({ songKey: "Am" })).includes("C#m"));
+  // a published key saved under its other name stays in the published group
+  assert.deepEqual(keyChoices({ songKey: "C#m" }, "Dbm").published, ["Dbm"]);
+  assert.equal(all(keyChoices({ songKey: "Abm" }, "Abm")).length, 12);
 });

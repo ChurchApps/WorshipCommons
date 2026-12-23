@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { idOf, leadFiles, instrumentalUrlOf, recordingUrlOf, songPath } from "../songs";
-import { keyRoots, foldUnlabelled, parseChordPro, semitonesBetween, splitKey, unparen } from "../chordpro";
+import { keyChoices, foldUnlabelled, parseChordPro, semitonesBetween, splitKey, unparen } from "../chordpro";
 import { abcKeyRoot } from "../abc";
 import { Instrument, loadTune, TunePlayer } from "../midiPlayer";
 import { loadRecording } from "../recordingPlayer";
@@ -322,8 +322,7 @@ export const LeadWorship: React.FC = () => {
   if (notFound) return <main className="wrap"><p style={{ padding: "60px 0" }}>{tr("Song not found.")} <Link to="/songs">{tr("Songs")}</Link></p></main>;
   if (!song) return <main className="wrap"><p style={{ padding: "60px 0" }}>{tr("Loading…")}</p></main>;
 
-  const published = song.publishedKeys?.length ? song.publishedKeys : [song.songKey];
-  const preview = keyRoots(keySuffix).map(k => k + keySuffix).filter(k => !published.includes(k));
+  const { published, preview } = keyChoices({ ...song, publishedKeys: song.publishedKeys?.length ? song.publishedKeys : [song.songKey] }, keySel);
   const bpm = Math.round((song.bpm || 100) * rate / 100);
   const nextLineWords = stanza ? stanza.lines[shownLine + 1] : undefined;
   const nextSeg = run[segIdx + 1];

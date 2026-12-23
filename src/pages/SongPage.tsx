@@ -379,7 +379,7 @@ export const SongPage: React.FC = () => {
                 <>
                   <label className="ctl" htmlFor="transpose">{t("Key")}
                     <select id="transpose" value={selRoot} onChange={e => setSelectedKey(e.target.value + keySuffix)}>
-                      {keyRoots(keySuffix).map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
+                      {keyRoots(keySuffix, origRoot, selRoot).map(k => <option key={k} value={k}>{k + keySuffix === song.songKey ? t("{key} (original)", { key: k + keySuffix }) : k + keySuffix}</option>)}
                     </select>
                   </label>
                   <label className="ctl" htmlFor="capo">{t("Capo")}

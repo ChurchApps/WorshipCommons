@@ -1,3 +1,5 @@
+import type { Song } from "./songs";
+
 export const SHARP = [
   "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"
 ];
@@ -41,8 +43,20 @@ export const rootAt = (root: string, shift: number, suffix = "") => {
   return usesFlats(FLAT[idx], suffix) ? FLAT[idx] : SHARP[idx];
 };
 
-/** The twelve roots a key picker offers, spelled for a major or a minor song ("C#m", not "Dbm"). */
-export const keyRoots = (suffix = "") => (isMinor(suffix) ? SHARP.map((_, i) => rootAt("C", i, suffix)) : KEY_CHOICES);
+/** The keys with the one in use spelled as it is stored ("Abm" for "G#m"), so a select bound to it finds its option. */
+const withKey = (keys: string[], inUse: string) => (!inUse || keys.includes(inUse) ? keys : keys.map(k => (sameKey(k, inUse) ? inUse : k)));
+
+/** The twelve roots a key picker offers, spelled for a major or a minor song ("C#m", not "Dbm") except the roots in use, which keep their own spelling. */
+export const keyRoots = (suffix = "", ...inUse: string[]) => inUse.reduce(withKey, isMinor(suffix) ? SHARP.map((_, i) => rootAt("C", i, suffix)) : KEY_CHOICES);
+
+/** Key choices for a picker: the package's published keys first, every other root as a preview; `selected` keeps its own spelling. */
+export function keyChoices(song: Pick<Song, "songKey" | "publishedKeys" | "recommendedKey">, selected = ""): { published: string[]; preview: string[] } {
+  const { root, suffix } = splitKey(song.songKey);
+  const published = [...new Set((song.publishedKeys?.length ? song.publishedKeys : [song.songKey, song.recommendedKey]).filter(Boolean) as string[])];
+  const roots = new Set(published.map(k => noteIndex(splitKey(k).root)));
+  const preview = keyRoots(suffix, root).filter(k => !roots.has(noteIndex(k))).map(k => k + suffix);
+  return { published: withKey(published, selected), preview: withKey(preview, selected) };
+}
 
 /** Signed semitones from one root to another, -5..6 — what audio pitch-shift and abcjs visualTranspose want. */
 export const semitonesBetween = (from: string, to: string) => {

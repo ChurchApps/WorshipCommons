@@ -21,11 +21,11 @@
     },
     "song": {
       "src": ["src/pages/SongPage.tsx", "src/components/SongHero.tsx", "src/components/AboutPanel.tsx", "src/components/RightsPanel.tsx", "src/components/SourcesPanel.tsx", "src/components/ChordDiagram.tsx", "src/components/ScriptureConnection.tsx", "src/components/LicenseBadge.tsx", "src/components/AddToSetlist.tsx", "src/rights.ts", "src/bible.ts", "src/pipeline.ts", "src/styles/song.css"],
-      "specs": ["song.spec.ts", "demo-song-page.spec.ts", "catalog-load.spec.ts", "chord-diagrams.spec.ts", "nashville.spec.ts", "inline-notation.spec.ts", "downloads.spec.ts", "download-pack.spec.ts", "ratings.spec.ts", "practice.spec.ts", "demo-ccli.spec.ts", "demo-meter.spec.ts", "demo-nd-switch.spec.ts", "demo-no-chords-controls.spec.ts", "demo-conservative-rights.spec.ts", "demo-master-license.spec.ts", "demo-multi-license.spec.ts", "license-note.spec.ts", "demo-writer-support.spec.ts", "demo-writer-profile.spec.ts", "my-library.spec.ts", "demo-setlists.spec.ts"]
+      "specs": ["song.spec.ts", "demo-song-page.spec.ts", "catalog-load.spec.ts", "chord-diagrams.spec.ts", "nashville.spec.ts", "inline-notation.spec.ts", "downloads.spec.ts", "download-pack.spec.ts", "ratings.spec.ts", "practice.spec.ts", "demo-ccli.spec.ts", "demo-meter.spec.ts", "demo-nd-switch.spec.ts", "demo-no-chords-controls.spec.ts", "demo-conservative-rights.spec.ts", "demo-master-license.spec.ts", "demo-multi-license.spec.ts", "license-note.spec.ts", "demo-writer-support.spec.ts", "demo-writer-profile.spec.ts", "my-library.spec.ts", "demo-setlists.spec.ts", "key-picker.spec.ts"]
     },
     "lead": {
       "src": ["src/pages/LeadWorship.tsx", "src/practice.ts", "src/recordingPlayer.ts", "src/styles/lead.css"],
-      "specs": ["lead-worship.spec.ts", "practice.spec.ts", "song.spec.ts"]
+      "specs": ["lead-worship.spec.ts", "practice.spec.ts", "song.spec.ts", "key-picker.spec.ts"]
     },
     "print": {
       "src": ["src/pages/PrintChart.tsx"],
@@ -33,7 +33,7 @@
     },
     "sheet": {
       "src": ["src/pages/SheetMusic.tsx", "src/abc.ts"],
-      "specs": ["sheet-music.spec.ts", "sheet-pdf.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts"]
+      "specs": ["sheet-music.spec.ts", "sheet-pdf.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts", "key-picker.spec.ts"]
     },
     "project": {
       "src": ["src/pages/Project.tsx", "src/components/ProjectPanel.tsx", "src/slides.ts", "src/exports.ts", "src/styles/project.css"],
@@ -69,7 +69,7 @@
     },
     "setlists": {
       "src": ["src/pages/Setlists.tsx", "src/pages/SetlistPage.tsx", "src/setlists.ts", "src/zip.ts", "src/styles/setlist.css", "tools/cloudfront/**"],
-      "specs": ["demo-setlists.spec.ts", "setlists-share-link-redirect.spec.ts"]
+      "specs": ["demo-setlists.spec.ts", "setlists-share-link-redirect.spec.ts", "key-picker.spec.ts"]
     },
     "report": {
       "src": ["src/pages/Report.tsx", "src/styles/report.css"],
