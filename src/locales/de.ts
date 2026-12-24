@@ -56,6 +56,15 @@ const de: Record<string, string> = {
   "Albanian": "Albanisch",
   "Malayalam": "Malayalam",
   "Latin": "Latein",
+  "Afrikaans": "Afrikaans",
+  "Chinese": "Chinesisch",
+  "Dutch": "Niederländisch",
+  "Hebrew": "Hebräisch",
+  "Italian": "Italienisch",
+  "Maltese": "Maltesisch",
+  "Romanian": "Rumänisch",
+  "Slovak": "Slowakisch",
+  "Swedish": "Schwedisch",
   "Zulu": "Zulu",
 
   // home

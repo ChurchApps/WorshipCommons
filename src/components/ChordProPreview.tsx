@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { parseChordPro } from "../chordpro";
+import { textDir } from "../i18n";
 import "../styles/song.css";
 
 interface Props {
@@ -12,7 +13,7 @@ export const ChordProPreview: React.FC<Props> = (props) => {
   return (
     <div className="cp-preview" data-testid="chordpro-preview" aria-live="polite">
       {stanzas.map((stanza, si) => (
-        <section className="stanza" key={si}>
+        <section className="stanza" key={si} dir={textDir(props.chordPro)}>
           <p className="stanza-label">{stanza.label}</p>
           {stanza.lines.map((segments, li) => (
             <p className="line" key={li}>
