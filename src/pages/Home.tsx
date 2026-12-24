@@ -45,7 +45,7 @@ export const Home: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  usePageMeta(t("WorshipCommons — Worship music, set free"), t("Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church."));
+  usePageMeta(lang === "en" ? "Free Worship Songs, Hymns & Chord Charts | WorshipCommons" : t("WorshipCommons — Worship music, set free"), t("Find a song for Sunday, change the key, print the chart and share slides with your team. Free for your church."));
   const [songs, setSongs] = useState<Song[]>([]);
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   const [catalogAttempt, setCatalogAttempt] = useState(0);
