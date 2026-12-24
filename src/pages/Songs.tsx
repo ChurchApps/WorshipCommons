@@ -64,7 +64,7 @@ const FacetGroup: React.FC<FacetGroupProps> = (props) => {
 
 export const Songs: React.FC = () => {
   const { t, lang } = useI18n();
-  usePageMeta(t("Song library — WorshipCommons"), t("Search free worship songs by theme, scripture, key, tempo, or language. Chord charts and lyrics in any key."));
+  usePageMeta(lang === "en" ? "Worship Song Library | Free Chords and Lyrics | WorshipCommons" : t("Song library — WorshipCommons"), t("Search free worship songs by theme, scripture, key, tempo, or language. Chord charts and lyrics in any key."));
   const [params] = useSearchParams();
   const [songs, setSongs] = useState<Song[]>([]);
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");

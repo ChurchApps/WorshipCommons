@@ -266,7 +266,7 @@ test("a second song in the same language does not emit a second hreflang", () =>
 
 test("homepage prerender keeps the current title and social description", () => {
   const html = homePage(shell, SITE);
-  assert.match(html, /<title>WorshipCommons — Worship music, set free<\/title>/);
+  assert.match(html, /<title>Free Worship Songs, Hymns &amp; Chord Charts \| WorshipCommons<\/title>/);
   assert.match(html, /public domain hymns and writer-shared songs with chord charts/);
   assert.doesNotMatch(html, /no licenses, no strings/i);
   assert.doesNotMatch(html, /no licenses needed/i);
@@ -497,6 +497,11 @@ test("the A–Z and language pages link every song and are in the sitemap", () =
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wc-browse-"));
   try {
     writeBrowsePages(dir, shell, songs, SITE);
+    const polishPage = fs.readFileSync(path.join(dir, "songs/language/polish/index.html"), "utf8");
+    const schema = JSON.parse(polishPage.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+    assert.equal(schema["@type"], "CollectionPage");
+    assert.equal(schema.mainEntity.numberOfItems, polish.length);
+    assert.deepEqual(schema.mainEntity.itemListElement.map(item => item.url), polish.map(song => SITE + songPath(song) + "/"));
     assert.match(fs.readFileSync(path.join(dir, "songs", "a-z", "r", "index.html"), "utf8"), /<link rel="canonical" href="https:\/\/example\.test\/songs\/a-z\/r\/">/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

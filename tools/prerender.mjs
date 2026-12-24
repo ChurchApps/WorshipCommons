@@ -526,7 +526,7 @@ export function feedXml(songs, site, limit = 50) {
 
 // Same sentences as index.html. Social cards keep a shorter og:description;
 // the visible homepage copy is only mirrored into the crawler body below.
-const HOME_TITLE = "WorshipCommons — Worship music, set free";
+const HOME_TITLE = "Free Worship Songs, Hymns & Chord Charts | WorshipCommons";
 const HOME_DESCRIPTION = "An open library of worship music your church can sing free — public domain hymns and writer-shared songs with chord charts, lyrics, transposition, and audio.";
 const HOME_SOCIAL = "Free worship songs for your church: chord charts, lyrics, any key. Public domain hymns and writer-shared songs.";
 
@@ -752,24 +752,26 @@ export function collectionBody(collection, songs) {
     `<h2>${hits.length} ${hits.length === 1 ? "song" : "songs"}</h2>${list}<p>More: ${others}</p>`);
 }
 
+function songListSchema(url, name, description, songs, site) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    url,
+    name,
+    description,
+    isPartOf: { "@id": `${site}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: songs.length,
+      itemListElement: songs.slice(0, 100).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: songUrl(site, s), name: s.title }))
+    }
+  };
+}
+
 export function collectionPage(shell, collection, songs, site = DEFAULT_SITE) {
   const url = `${site}${collection.path}/`;
   const hits = collectionSongs(collection, songs);
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      url,
-      name: collection.h1,
-      description: collection.description,
-      isPartOf: { "@id": `${site}/#website` },
-      mainEntity: {
-        "@type": "ItemList",
-        numberOfItems: hits.length,
-        itemListElement: hits.slice(0, 100).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: songUrl(site, s), name: s.title }))
-      }
-    }
-  ];
+  const jsonLd = [songListSchema(url, collection.h1, collection.description, hits, site)];
   if (collection.faq) {
     jsonLd.push({
       "@context": "https://schema.org",
@@ -817,7 +819,11 @@ export function browsePages(songs, site = DEFAULT_SITE) {
 }
 
 export function writeBrowsePages(root, shell, songs, site = DEFAULT_SITE) {
-  for (const p of browsePages(songs, site)) writeRoute(root, p.path.replace(/^\//, ""), page(shell, { ...p, site }));
+  for (const p of browsePages(songs, site)) {
+    // The A–Z hub links to indexes, while each child lists individual songs.
+    const jsonLd = p.path === BROWSE_PATH ? undefined : songListSchema(p.canonical, p.title, p.description, p.songs, site);
+    writeRoute(root, p.path.replace(/^\//, ""), page(shell, { ...p, jsonLd, site }));
+  }
 }
 
 // CloudFront answers paths with no prerendered file with this document (tools/ensure-spa-fallback.mjs).
@@ -885,10 +891,13 @@ async function run() {
     `<p>${COLLECTIONS.map(c => `<a href="${c.path}/">${esc(c.h1)}</a>`).join(" · ")} · <a href="${BROWSE_PATH}/">Songs A–Z</a></p><ul>` +
     songs.map(s => `<li><a href="${songPath(s)}/">${esc(s.title)}</a> — ${esc(s.writer)}${s.year ? `, ${esc(s.year)}` : ""}</li>`).join("") +
     `</ul></main>`;
-  fs.writeFileSync(path.join(BUILD, "songs", "index.html"), page(shell, {
-    title: "Song library — WorshipCommons",
-    description: "Search free worship songs by theme, scripture, key, tempo, or language. Chord charts and lyrics in any key.",
-    canonical: `${SITE}/songs/`,
+  const libraryUrl = `${SITE}/songs/`;
+  const libraryDescription = "Search free worship songs by theme, scripture, key, tempo, or language. Chord charts and lyrics in any key.";
+  writeRoute(BUILD, "songs", page(shell, {
+    title: "Worship Song Library | Free Chords and Lyrics | WorshipCommons",
+    description: libraryDescription,
+    canonical: libraryUrl,
+    jsonLd: songListSchema(libraryUrl, "Song library", libraryDescription, songs, SITE),
     body: listBody,
     site: SITE
   }));
