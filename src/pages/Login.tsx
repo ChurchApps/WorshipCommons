@@ -16,6 +16,16 @@ const HEADS: Record<Mode, { eyebrow: string; title: string; lede: string }> = {
   setpw: { eyebrow: "Almost there", title: "Set your password", lede: "Pick a password of at least 8 characters." }
 };
 
+// Keeps the redirect on this site; "/\t/other.com" starts with a slash but leaves it.
+const samePath = (next: string | null) => {
+  try {
+    const url = new URL(next || "/", window.location.origin);
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+  } catch {
+    return "/";
+  }
+};
+
 const nextIsUpload = (next: string | null) => /^\/upload(\/|\?|$)/.test(next || "");
 
 export const Login: React.FC = () => {
@@ -34,7 +44,7 @@ export const Login: React.FC = () => {
   const go = (m: Mode) => { setMode(m); setError(""); };
   const finish = async (email: string, password: string) => {
     await login(email, password);
-    navigate(params.get("next") || "/");
+    navigate(samePath(params.get("next")));
   };
 
   const run = async (fn: () => Promise<void>, friendly?: string) => {
