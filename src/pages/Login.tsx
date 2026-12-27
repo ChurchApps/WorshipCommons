@@ -16,11 +16,11 @@ const HEADS: Record<Mode, { eyebrow: string; title: string; lede: string }> = {
   setpw: { eyebrow: "Almost there", title: "Set your password", lede: "Pick a password of at least 8 characters." }
 };
 
-// Keeps the redirect on this site; "/\t/other.com" starts with a slash but leaves it.
+// Keeps the redirect on this site; "/\t/other.com" starts with a slash but leaves it, and "/.//other.com" normalises to "//other.com".
 const samePath = (next: string | null) => {
   try {
     const url = new URL(next || "/", window.location.origin);
-    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+    return url.origin === window.location.origin ? url.pathname.replace(/^\/{2,}/, "/") + url.search + url.hash : "/";
   } catch {
     return "/";
   }
