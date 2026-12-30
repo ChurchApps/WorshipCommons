@@ -408,7 +408,7 @@ function licenseBody() {
 <p>Each Song carries the license version in effect on the day it was shared. Only someone who owns the Song can apply this license.</p>
 <h2 id="apps">Building an app?</h2>
 <p>You may include songs from this library in an app that churches use for worship. Each song carries its own license, so your app must check and follow the license of every song it includes.</p>
-<p>Keep the writer’s name and the license with each song. Do not sell the songs or charge for access to them. If a song’s license does not cover what you plan, ask the writer.</p>
+<p>Keep the writer’s name and the license with each song. Do not sell a song or charge for access to it unless its license allows that. If a song’s license does not cover what you plan, ask the writer.</p>
 <p>Including songs does not make your app a partner of WorshipCommons or ChurchApps, and we do not endorse apps. Please do not suggest that we do.</p>
 <p><a href="/upload">Share your song</a> · <a href="/terms">Site terms</a></p>`);
 }
