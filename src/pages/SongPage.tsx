@@ -11,7 +11,7 @@ import { parseWriterLinks, type WriterLink } from "../components/SupportWriter";
 import { libraryIds, setInLibrary } from "../library";
 import { useAuth, useMayEditClosed, useMySongIds } from "../auth";
 import { usePageMeta } from "../seo";
-import { useI18n } from "../i18n";
+import { useI18n, textDir } from "../i18n";
 import { needsCcliReport } from "../rights";
 import { coverSvg } from "../cover.mjs";
 import { SongHero, clock } from "../components/SongHero";
@@ -425,7 +425,7 @@ export const SongPage: React.FC = () => {
 
             <div className={"chart-body" + (columns === 2 ? " two-col" : "")}>
               {stanzas.map((stanza, si) => (
-                <section className="stanza" key={si}>
+                <section className="stanza" key={si} dir={textDir(song.chordPro || "")}>
                   <p className="stanza-label">{stanza.label}</p>
                   {stanza.lines.map((segments, li) => (
                     <p className="line" key={li}>

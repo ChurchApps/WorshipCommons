@@ -7,12 +7,10 @@ import { allowsDerivatives, isCustomLicense, licenseById, UPLOADABLE, type Licen
 import { prepareArt } from "../artThumb";
 import "../styles/upload.css";
 import { useMySongIds } from "../auth";
-import { useI18n, SONG_LANG } from "../i18n";
+import { useI18n, SONG_LANGS } from "../i18n";
 import { THEMES, loadSongs, Song, songPath } from "../songs";
 
 interface SimilarSong { id: string; title: string; writer: string; }
-
-const SONG_LANGS = Object.values(SONG_LANG);
 
 const MAJOR_KEYS = [
   "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"

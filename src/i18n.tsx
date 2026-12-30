@@ -20,6 +20,15 @@ export const SONG_LANG = Object.fromEntries(
   Object.entries(LANGS).map(([k, v]) => [k, v.song])
 ) as Record<Lang, string>;
 
+/** Every language a song can be shared in: the site's own, then the others. Each needs a code in LANG_CODES (Api
+ *  PackageLayout.ts and WorshipCommonsContent tools/lib.mjs) and in LANG_ISO (tools/prerender.mjs). */
+export const SONG_LANGS: string[] = [
+  ...Object.values(SONG_LANG), "Afrikaans", "Chinese", "Dutch", "Hebrew", "Italian", "Latin", "Maltese", "Romanian", "Slovak", "Swedish", "Zulu"
+];
+
+/** "rtl" for words in a right-to-left script (Hebrew, Arabic). A chart's chord names are Latin, so dir="auto" would guess wrong. */
+export const textDir = (text: string) => (/[\u0590-\u08FF]/.test(text) ? "rtl" as const : undefined);
+
 // ponytail: one lazy chunk per language — English ships no dictionary at all
 const dicts = import.meta.glob<{ default: Record<string, string> }>("./locales/*.ts");
 

@@ -56,6 +56,15 @@ const ml: Record<string, string> = {
   "Albanian": "അൽബേനിയൻ",
   "Malayalam": "മലയാളം",
   "Latin": "ലാറ്റിൻ",
+  "Afrikaans": "ആഫ്രിക്കാൻസ്",
+  "Chinese": "ചൈനീസ്",
+  "Dutch": "ഡച്ച്",
+  "Hebrew": "ഹീബ്രു",
+  "Italian": "ഇറ്റാലിയൻ",
+  "Maltese": "മാൾട്ടീസ്",
+  "Romanian": "റൊമാനിയൻ",
+  "Slovak": "സ്ലോവാക്",
+  "Swedish": "സ്വീഡിഷ്",
   "Zulu": "സുളു",
 
   // home

@@ -4,7 +4,7 @@ import { idOf, songPath } from "../songs";
 import { parseChordPro, splitKey, toNashville, transposeChord, chartShapes } from "../chordpro";
 import { useSong } from "../useSong";
 import { usePageMeta } from "../seo";
-import { useI18n } from "../i18n";
+import { textDir, useI18n } from "../i18n";
 import { attributionFor, LAYER_LABEL, layerLines } from "../licenses";
 
 // the fourth size is for the music stand and the back pew: ≥ 22px body text
@@ -38,6 +38,7 @@ export const PrintChart: React.FC = () => {
         .print-chord { display: block; font-family: monospace; font-weight: 700; min-height: 1.1em; }
         .print-seg { display: inline-block; vertical-align: bottom; white-space: pre-wrap; }
         .print-stanza { break-inside: avoid; }
+        [dir="rtl"] .print-chord { direction: ltr; text-align: right; }
         .no-print { margin-bottom: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
         @media print { .no-print { display: none; } }
       `}</style>
@@ -64,7 +65,7 @@ export const PrintChart: React.FC = () => {
       ].filter(Boolean).join(" · ")}</p>
       <div style={cols === 2 ? { columns: 2, columnGap: 48 } : undefined}>
         {stanzas.map((stanza, si) => (
-          <section className="print-stanza" key={si} style={{ marginBottom: 24 }}>
+          <section className="print-stanza" key={si} dir={textDir(song.chordPro || "")} style={{ marginBottom: 24 }}>
             <p style={{ fontWeight: 700, textTransform: "uppercase", fontSize: "0.8125em", letterSpacing: 1 }}>{stanza.label}</p>
             {stanza.lines.map((segments, li) => (
               <p key={li} style={{ margin: "0 0 6px" }}>

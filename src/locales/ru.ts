@@ -56,6 +56,15 @@ const ru: Record<string, string> = {
   "Albanian": "Албанский",
   "Malayalam": "Малаялам",
   "Latin": "Латинский",
+  "Afrikaans": "Африкаанс",
+  "Chinese": "Китайский",
+  "Dutch": "Нидерландский",
+  "Hebrew": "Иврит",
+  "Italian": "Итальянский",
+  "Maltese": "Мальтийский",
+  "Romanian": "Румынский",
+  "Slovak": "Словацкий",
+  "Swedish": "Шведский",
   "Zulu": "Зулу",
 
   // home

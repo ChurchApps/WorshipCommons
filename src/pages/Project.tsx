@@ -60,7 +60,7 @@ export const Project: React.FC = () => {
       <div className="projector-stage" data-testid="projector-stage" onClick={() => go(at + 1)}>
         {slide && !blank && (
           <div className="projector-slide" data-testid="projector-slide">
-            {slide.lines.map((line, n) => <p key={n}>{line}</p>)}
+            {slide.lines.map((line, n) => <p key={n} dir="auto">{line}</p>)}
           </div>
         )}
         {!slide && <p className="projector-msg">{t("No lyrics to project yet.")}</p>}

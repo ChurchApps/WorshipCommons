@@ -56,6 +56,15 @@ const hu: Record<string, string> = {
   "Albanian": "Albán",
   "Malayalam": "Malajálam",
   "Latin": "Latin",
+  "Afrikaans": "Afrikaans",
+  "Chinese": "Kínai",
+  "Dutch": "Holland",
+  "Hebrew": "Héber",
+  "Italian": "Olasz",
+  "Maltese": "Máltai",
+  "Romanian": "Román",
+  "Slovak": "Szlovák",
+  "Swedish": "Svéd",
   "Zulu": "Zulu",
 
   // home

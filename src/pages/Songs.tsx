@@ -1,4 +1,5 @@
-import { fold, lyricIndex, searchIndex, searchMatches } from "../search";
+import { fold, searchIndex, searchMatches } from "../search";
+import { lyricIndex } from "../lyricIndex";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Confidence, coverOf, hasDemoRecording, hasStemsPack, loadSongs, recordingUrlOf, Song, songRecency, THEMES, themeList, songPath } from "../songs";
