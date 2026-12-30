@@ -10,6 +10,7 @@ name: Deploy Prod
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: deploy-prod
@@ -33,15 +34,16 @@ jobs:
           node-version: '24'
           cache: 'yarn'
 
+      - name: Install Dependencies
+        run: yarn install --immutable
+
+      # After the install, so install scripts never see the access.
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::428019619026:role/github-worshipcommons-Prod-release
+          role-session-name: release-${{ github.run_id }}
           aws-region: us-east-2
-
-      - name: Install Dependencies
-        run: yarn install --immutable
 
       - name: Deploy
         run: yarn deploy-prod
