@@ -4,7 +4,7 @@ import { idOf, coverOf, fileUrl, kitFile, canLead, leadFiles, listedMidi, loadSo
 import { parseChordPro, transposeChord, toNashville, splitKey, noteIndex, keyRoots, usesFlats, chartShapes, rootAt, semitonesBetween } from "../chordpro";
 import { loadTune, parseMidi, TunePlayer } from "../midiPlayer";
 import { playPitch, setMetronomeBpm, startMetronome, stopMetronome } from "../practice";
-import { abcKeyRoot, abcTitle, abcVoices, melodyOnly, soloVoice, stripLyrics, titlesMatch } from "../abc";
+import { abcKeyRoot, abcTitle, abcVoices, isDraftScore, melodyOnly, soloVoice, stripLyrics, titlesMatch } from "../abc";
 import { ChordDiagram } from "../components/ChordDiagram";
 import { wcPost, COMMONS_API } from "../api";
 import { loadSongWriterLinks, type WriterLink } from "../components/SupportWriter";
@@ -18,6 +18,7 @@ import { SongHero, clock } from "../components/SongHero";
 import { AboutPanel } from "../components/AboutPanel";
 import { ScriptureConnection } from "../components/ScriptureConnection";
 import { ProjectPanel } from "../components/ProjectPanel";
+import { CONFIDENCE_HELP } from "../components/ConfidenceBadge";
 import { acceptsProposals, allowsDerivatives, attributionLines, licenseNotice } from "../licenses";
 import "../styles/song.css";
 
@@ -463,7 +464,8 @@ export const SongPage: React.FC = () => {
                 <div data-testid="melody-card">
                   <h3>{t("Melody")}</h3>
                   <div ref={melodyRef} className="melody-paper" />
-                  <p className="rel-hint">{t("Engraved in {key}.", { key: keyLabel })} <Link to={sheetHref}>{t("Full score with all parts →")}</Link></p>
+                  <p className="rel-hint">{t("Engraved in {key}.", { key: keyLabel })} <Link to={sheetHref}>{abcVoices(abc).length > 1 ? t("Full score with all parts →") : `${t("Sheet music")} →`}</Link></p>
+                  {isDraftScore(abc) && <p className="rel-hint" data-testid="melody-draft-note">{t(CONFIDENCE_HELP["generated-from-midi"])}</p>}
                 </div>
               )}
               {song.sheetPdfUrl && (

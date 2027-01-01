@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { idOf, songPath } from "../songs";
 import { splitKey, keyRoots, semitonesBetween } from "../chordpro";
-import { abcKeyRoot, abcTitle, abcVoices, partNames, soloVoice, stripLyrics, titlesMatch } from "../abc";
+import { abcKeyRoot, abcTitle, abcVoices, isDraftScore, partNames, soloVoice, stripLyrics, titlesMatch } from "../abc";
 import { useSong } from "../useSong";
 import { usePageMeta } from "../seo";
 import { useI18n } from "../i18n";
 import { attributionFor } from "../licenses";
+import { CONFIDENCE_HELP } from "../components/ConfidenceBadge";
 
 export const SheetMusic: React.FC = () => {
   const { t } = useI18n();
@@ -59,7 +60,8 @@ export const SheetMusic: React.FC = () => {
   const { root: origRoot, suffix: keySuffix } = splitKey(song.songKey);
   // ponytail: MusicXML is not rendered here (no renderer dependency); the ABC stays the engraving source and the
   // footer only reports where that ABC came from
-  const source = song.scoreSource || (song.abcUrl ? "abc" : null);
+  const draft = isDraftScore(abc);
+  const source = draft ? "midi" : song.scoreSource || (song.abcUrl ? "abc" : null);
 
   return (
     <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 24px" }}>
@@ -89,6 +91,7 @@ export const SheetMusic: React.FC = () => {
       </div>
       {abcFailed && <p>{t("No engraved score is available for this song yet.")} {song.midiUrl && <Link to={`${songPath(song)}/transcribe`}>{t("Help transcribe it →")}</Link>}</p>}
       {borrowedTune && !abcFailed && <p className="no-print" style={{ fontSize: 14, color: "#555" }}>{t("This song is sung to a shared tune — the score shows the music without words.")}</p>}
+      {draft && <p style={{ fontSize: 14 }} data-testid="sheet-draft-note">{t(CONFIDENCE_HELP["generated-from-midi"])}</p>}
       <div ref={paperRef} data-testid="sheet-paper" />
       {abc && (
         <p style={{ marginTop: 32, fontSize: 13, color: "#555" }} data-testid="sheet-footer" data-score-source={source}>
