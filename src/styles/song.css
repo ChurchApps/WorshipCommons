@@ -23,6 +23,7 @@ a.tag:hover { border-color: var(--purple); color: var(--text); }
 .facts .fact b { color: var(--text); font-weight: 600; }
 .rec-key { margin-top: 8px; font-size: 0.8125rem; color: var(--dim); }
 .rec-key b { color: var(--muted); }
+.ccli-note { margin-bottom: 14px; font-size: 0.8125rem; color: var(--muted); }
 .hero-actions { display: grid; gap: 10px; min-width: 230px; }
 .hero-actions .row { display: flex; gap: 8px; }
 .hero-actions .setlist-picker { flex: 1; display: block; }
