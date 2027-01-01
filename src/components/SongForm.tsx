@@ -77,7 +77,7 @@ export const hasRecordingFile = (files: SongFiles, attached: string[] = []) => h
 
 /** Mirrors the API's NO_MELODY_MESSAGE: chords and words alone don't teach a church the tune. */
 const hasMelody = (files: SongFiles, videoUrl: string, attached: string[]) =>
-  !!(files.demoAudio || files.master || files.sheetPdf || files.midi || files.stemsZip || videoUrl.trim()) || attached.some(n => /^(demoAudio|master|sheetPdf|stemsZip)\.|^tune\./.test(n));
+  !!(files.demoAudio || files.master || files.sheetPdf || files.score || files.midi || files.stemsZip || videoUrl.trim()) || attached.some(n => /^(demoAudio|master|sheetPdf|score|stemsZip)\.|^tune\./.test(n));
 
 /** Progress-line names for every upload role, keyed by SongFiles key. */
 export const FILE_LABEL: Record<string, string> = { demoAudio: "demo recording", master: "master recording", accompaniment: "accompaniment track", sheetPdf: "sheet music", stemsZip: "multitracks", midi: "MIDI melody", art: "cover art", thumb: "cover art", score: "score", scoreImage: "score scan", lyrics: "lyrics file" };
@@ -464,6 +464,17 @@ export const SongForm: React.FC<Props> = (props) => {
     if (name) props.onFileRemove?.(name);
   };
   const slot = (role: keyof SongFiles) => ({ attachedName: props.onFileRemove ? attachedFor(role) : undefined, onFile: (f: File) => pickFile(role, f), onClear: () => clearFile(role) });
+  // one box, two kinds of file: a PDF is shown as it is, a MusicXML file is a score the site can draw and transpose
+  const sheetSlot = {
+    attachedName: slot("sheetPdf").attachedName || slot("score").attachedName,
+    onFile: (f: File) => {
+      const role = /\.pdf$/i.test(f.name) ? "sheetPdf" : "score";
+      const other = role === "score" ? "sheetPdf" : "score";
+      if (files[other] || attachedFor(other)) clearFile(other);
+      pickFile(role, f);
+    },
+    onClear: () => { clearFile("sheetPdf"); clearFile("score"); }
+  };
   const [note, setNote] = useState(props.initialNote || "");
   // the gap list appears after the first submit attempt, then tracks every edit
   const [tried, setTried] = useState(false);
@@ -799,7 +810,7 @@ export const SongForm: React.FC<Props> = (props) => {
             <Dropzone label="Demo recording" hint="MP3, WAV or M4A · a phone recording is fine" accept=".mp3,.wav,.m4a,.ogg" maxMB={25} testId="file-demo" {...slot("demoAudio")} />
             <Dropzone label="Accompaniment track" hint="The music without the lead vocal, for a church to sing along to · MP3, WAV or M4A" accept=".mp3,.wav,.m4a,.ogg,.flac" maxMB={90} testId="file-accompaniment" {...slot("accompaniment")} />
             {props.proposalType !== "additionalFile" && (
-              <Dropzone label="Sheet music" hint="Lead sheet or vocal score · PDF or MusicXML" accept=".pdf,.xml,.musicxml" maxMB={25} testId="file-sheet" {...slot("sheetPdf")} />
+              <Dropzone label="Sheet music" hint="Lead sheet or vocal score · PDF or MusicXML" accept=".pdf,.xml,.musicxml,.mxl" maxMB={25} testId="file-sheet" {...sheetSlot} />
             )}
             <Dropzone label="MIDI melody" hint="A .mid file of the tune · churches play it in the browser" accept=".mid,.midi" maxMB={1} testId="file-midi" {...slot("midi")} />
             <Dropzone label="Multitracks" hint="ZIP of stems — one WAV or MP3 per part, every file starting at bar 1 · include click & guide if you have them" accept=".zip" maxMB={50} testId="file-stems" {...slot("stemsZip")} />

@@ -37,7 +37,7 @@ export const OUTPUTS: Output[] = [
   { id: "lead", label: "Lead worship sing-along", needs: [["words"], [...TUNE, "recording"]] },
   { id: "playback", label: "Piano preview and practice parts", needs: [TUNE] },
   { id: "score", label: "Score files (MusicXML, MIDI)", needs: [["abc", "musicxml"]] },
-  { id: "sheet", label: "Engraved sheet music, every part", needs: [["abc"]] },
+  { id: "sheet", label: "Engraved sheet music, every part", needs: [["abc", "musicxml"]] },
   { id: "sheetPdf", label: "Sheet music PDF, as given", needs: [["sheetPdf"]] },
   { id: "video", label: "Watch a performance", needs: [["video"]] },
   { id: "cover", label: "Cover image and pack album art", needs: [["cover"]] },
