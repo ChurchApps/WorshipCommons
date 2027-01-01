@@ -12,6 +12,9 @@ export const partName = (i: number, total: number) => PART_NAMES[total]?.[i] || 
 
 export const abcTitle = (abc: string) => abc.match(/^T:\s*(.+)$/m)?.[1].trim() || "";
 
+/** A tune.abc the content repo's draft_score.py made from the MIDI; the subtitle goes away once a musician has checked it. */
+export const isDraftScore = (abc: string) => /^T:\s*Software draft from a MIDI file/m.test(abc);
+
 // the engraved key is ground truth — catalog songKey occasionally disagrees with the OH setting
 export const abcKeyRoot = (abc: string) => abc.match(/^K:\s*([A-G][#b]?)/m)?.[1] || "";
 
@@ -23,13 +26,13 @@ export function abcVoices(abc: string): string[] {
 
 // OH tunes are shared across hymns; when the score's title isn't this song's,
 // its w: lyrics belong to a different text and must not be shown
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 export const titlesMatch = (a: string, b: string) => {
   const x = norm(a), y = norm(b);
   return !!x && !!y && (x.includes(y) || y.includes(x));
 };
 
-export const stripLyrics = (abc: string) => abc.split(/\r?\n/).filter(l => !/^w:/.test(l)).join("\n");
+export const stripLyrics = (abc: string) => abc.split(/\r?\n/).filter(l => !/^[wW]:/.test(l)).join("\n");
 
 // Reduce the score to one voice. Clef inherits from the nearest earlier V: decl —
 // OH declares the clef only on each staff's first voice.
