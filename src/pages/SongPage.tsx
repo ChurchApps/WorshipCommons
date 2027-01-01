@@ -6,8 +6,8 @@ import { loadTune, parseMidi, TunePlayer } from "../midiPlayer";
 import { playPitch, setMetronomeBpm, startMetronome, stopMetronome } from "../practice";
 import { abcKeyRoot, abcTitle, abcVoices, melodyOnly, soloVoice, stripLyrics, titlesMatch } from "../abc";
 import { ChordDiagram } from "../components/ChordDiagram";
-import { wcGet, wcPost, COMMONS_API } from "../api";
-import { parseWriterLinks, type WriterLink } from "../components/SupportWriter";
+import { wcPost, COMMONS_API } from "../api";
+import { loadSongWriterLinks, type WriterLink } from "../components/SupportWriter";
 import { libraryIds, setInLibrary } from "../library";
 import { useAuth, useMayEditClosed, useMySongIds } from "../auth";
 import { usePageMeta } from "../seo";
@@ -132,17 +132,12 @@ export const SongPage: React.FC = () => {
   const canPropose = !!song && (acceptsProposals(song) || !!mayEditClosed);
   const [supportLinks, setSupportLinks] = useState<WriterLink[]>([]);
   useEffect(() => {
-    const authorId = song?.authorId || song?.writerId;
-    if (!authorId || song?.license === "PD") {
-      setSupportLinks([]);
-      return;
-    }
+    setSupportLinks([]);
+    if (!song || song.license === "PD") return;
     let live = true;
-    wcGet(`/authors/${encodeURIComponent(authorId)}`)
-      .then(raw => { if (live) setSupportLinks(parseWriterLinks(raw?.supportLinks)); })
-      .catch(() => { if (live) setSupportLinks([]); });
+    loadSongWriterLinks(song).then(links => { if (live) setSupportLinks(links); });
     return () => { live = false; };
-  }, [song?.authorId, song?.writerId, song?.license]);
+  }, [song?.id, song?.writer, song?.authorId, song?.writerId, song?.license]);
 
   // 44 curated charts are keyed for congregational singing while the OH tune file
   // stays in its hymnal key — the ABC's K: is the audio's true base, not songKey

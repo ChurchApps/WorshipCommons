@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { coverOf, kindOf, Song, themeList } from "../songs";
 import { coverSvg } from "../cover.mjs";
 import { licenseOf } from "../licenses";
+import { needsCcliReport } from "../rights";
 import { useI18n } from "../i18n";
 import { LicenseBadge } from "./LicenseBadge";
 import { AddToSetlist } from "./AddToSetlist";
@@ -60,6 +61,10 @@ export const SongHero: React.FC<Props> = (props) => {
           {themes.map(th => <Link className="tag" key={th} to={`/songs?theme=${encodeURIComponent(th)}`}>{th}</Link>)}
           {props.song.meter && <Link className="tag" data-testid="meter-chip" to={`/songs?meter=${encodeURIComponent(props.song.meter)}`} title={t("Meter")}>{props.song.meter}</Link>}
         </div>
+        {/* a public-domain hymn has no songwriter to help, and a song that must be reported says so elsewhere */}
+        {props.song.ccli && props.song.license !== "PD" && !needsCcliReport(props.song) && (
+          <p className="ccli-note" data-testid="ccli-note">{t("Reporting this song to CCLI is appreciated but not required. It helps the songwriter.")}</p>
+        )}
         <p className="facts">
           {props.song.songKey && <span className="fact">♪ {t("Key")} <b id="key-label">{props.keyLabel}</b></span>}
           {props.song.bpm > 0 && <span className="fact">♩ <b>{props.song.bpm}</b> BPM</span>}
