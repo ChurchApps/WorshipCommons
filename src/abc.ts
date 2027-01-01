@@ -32,7 +32,7 @@ export const titlesMatch = (a: string, b: string) => {
   return !!x && !!y && (x.includes(y) || y.includes(x));
 };
 
-export const stripLyrics = (abc: string) => abc.split(/\r?\n/).filter(l => !/^w:/.test(l)).join("\n");
+export const stripLyrics = (abc: string) => abc.split(/\r?\n/).filter(l => !/^[wW]:/.test(l)).join("\n");
 
 // Reduce the score to one voice. Clef inherits from the nearest earlier V: decl —
 // OH declares the clef only on each staff's first voice.

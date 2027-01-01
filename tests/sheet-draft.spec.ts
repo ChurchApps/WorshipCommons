@@ -42,4 +42,11 @@ test.describe("machine-drafted score", () => {
     await expect(page.getByTestId("sheet-paper").locator("svg")).toBeVisible();
     await expect(page.getByTestId("sheet-draft-note")).toHaveCount(0);
   });
+
+  test("a translation borrowing the tune does not show the original's printed verses", async ({ page }) => {
+    await mockSong(page, `${abc(DRAFT).replace("T: У Креста", "T: Near the Cross")}W: Verse 1:\nW: Jesus, keep me near the cross\n`);
+    await page.goto(`/songs/${ID}/sheet`);
+    await expect(page.getByTestId("sheet-paper").locator("svg")).toBeVisible();
+    await expect(page.getByTestId("sheet-paper")).not.toContainText("keep me near");
+  });
 });
