@@ -33,7 +33,7 @@
     },
     "sheet": {
       "src": ["src/pages/SheetMusic.tsx", "src/abc.ts"],
-      "specs": ["sheet-music.spec.ts", "sheet-pdf.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts", "key-picker.spec.ts"]
+      "specs": ["sheet-music.spec.ts", "sheet-draft.spec.ts", "sheet-pdf.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts", "key-picker.spec.ts"]
     },
     "project": {
       "src": ["src/pages/Project.tsx", "src/components/ProjectPanel.tsx", "src/slides.ts", "src/exports.ts", "src/styles/project.css"],
