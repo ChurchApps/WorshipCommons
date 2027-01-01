@@ -10,6 +10,20 @@ const PART_NAMES: Record<number, string[]> = {
 // OH voices are ordered high to low, same convention as midiPlayer's track ranking
 export const partName = (i: number, total: number) => PART_NAMES[total]?.[i] || `Part ${i + 1}`;
 
+/** What each voice is called: the names the score itself gives its staves, else by position. */
+export function partNames(abc: string): string[] {
+  const ids = abcVoices(abc);
+  const given = new Map([...abc.matchAll(/^V:\s*(\S+).*?\bn(?:m|ame)="([^"]+)"/gm)].map(m => [m[1], m[2]]));
+  if (!given.size) return ids.map((_, i) => partName(i, ids.length));
+  // a second voice on a named staff carries no name of its own: "Piano", "Piano 2"
+  let last = "", n = 1;
+  return ids.map((id, i) => {
+    const name = given.get(id);
+    if (name) { last = name; n = 1; return name; }
+    return last ? `${last} ${++n}` : `Part ${i + 1}`;
+  });
+}
+
 export const abcTitle = (abc: string) => abc.match(/^T:\s*(.+)$/m)?.[1].trim() || "";
 
 // the engraved key is ground truth — catalog songKey occasionally disagrees with the OH setting

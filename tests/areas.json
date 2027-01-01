@@ -33,7 +33,7 @@
     },
     "sheet": {
       "src": ["src/pages/SheetMusic.tsx", "src/abc.ts"],
-      "specs": ["sheet-music.spec.ts", "sheet-pdf.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts", "key-picker.spec.ts"]
+      "specs": ["sheet-music.spec.ts", "sheet-pdf.spec.ts", "sheet-musicxml.spec.ts", "demo-song-page.spec.ts", "lead-worship.spec.ts", "key-picker.spec.ts"]
     },
     "project": {
       "src": ["src/pages/Project.tsx", "src/components/ProjectPanel.tsx", "src/slides.ts", "src/exports.ts", "src/styles/project.css"],
@@ -45,7 +45,7 @@
     },
     "upload": {
       "src": ["src/pages/Upload.tsx", "src/pages/EditSong.tsx", "src/components/SongForm.tsx", "src/components/ChordProPreview.tsx", "src/artThumb.ts", "src/styles/upload.css"],
-      "specs": ["upload-*.spec.ts", "edit.spec.ts", "cover-art.spec.ts", "duplicate-warning.spec.ts", "demo-change-proposals.spec.ts", "demo-chordpro-lint.spec.ts", "demo-submission-type.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "demo-master-license.spec.ts", "demo-ccli.spec.ts", "demo-no-chords-controls.spec.ts", "license-note.spec.ts", "sheet-music.spec.ts", "sheet-pdf.spec.ts", "transcribe.spec.ts", "co-publishers.spec.ts", "preview.spec.ts", "login.spec.ts", "song-languages.spec.ts"]
+      "specs": ["upload-*.spec.ts", "edit.spec.ts", "cover-art.spec.ts", "duplicate-warning.spec.ts", "demo-change-proposals.spec.ts", "demo-chordpro-lint.spec.ts", "demo-submission-type.spec.ts", "demo-theme-vocabulary.spec.ts", "demo-multi-license.spec.ts", "demo-master-license.spec.ts", "demo-ccli.spec.ts", "demo-no-chords-controls.spec.ts", "license-note.spec.ts", "sheet-music.spec.ts", "sheet-pdf.spec.ts", "sheet-musicxml.spec.ts", "transcribe.spec.ts", "co-publishers.spec.ts", "preview.spec.ts", "login.spec.ts", "song-languages.spec.ts"]
     },
     "preview": {
       "src": ["src/pages/PreviewSubmission.tsx"],

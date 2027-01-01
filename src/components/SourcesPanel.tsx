@@ -11,8 +11,9 @@ function inputsOf(song: Song): Set<InputId> {
   const has: Record<InputId, unknown> = {
     words: song.chordPro,
     chords: song.hasChords ?? /\[[A-G]/.test(song.chordPro || ""),
-    abc: song.abcUrl,
-    musicxml: inSources(song.scoreUrl),
+    // an abc or plain MusicXML in output/ was made from the writer's own score file
+    abc: song.abcUrl && !/\/output\//.test(song.abcUrl),
+    musicxml: inSources(song.scoreUrl) || song.scoreSource === "master",
     tuneMid: inSources(midi),
     sheetPdf: song.sheetPdfUrl,
     timing: song.hasTiming || song.lyricsUrl,

@@ -257,6 +257,8 @@ export type ApiSong = Omit<Song, "confidence"> & { confidence?: string };
 export function songFromApi(raw: ApiSong): Song {
   const urls = raw.fileUrls || {};
   for (const [field, key] of URL_FIELDS) if (urls[key]) raw[field] = urls[key];
+  // a MusicXML file sent through the Sheet music box before it was routed to "score": not a PDF the viewer can show
+  if (raw.sheetPdfUrl && /\.(musicxml|xml|mxl)$/i.test(raw.sheetPdfUrl)) { raw.scoreUrl ||= raw.sheetPdfUrl; raw.sheetPdfUrl = undefined; }
   // harvested writer recordings live at sources/master/song.mp3; basename "song" used to collide with song.json
   if (!raw.demoAudioUrl && AUDIO_EXT.test(urls.song || "")) raw.demoAudioUrl = urls.song;
   // catalog.json already names stemsZipUrl; recover when the API still keys the pack by its title-BPM filename

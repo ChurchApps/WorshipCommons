@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { idOf, songPath } from "../songs";
 import { splitKey, keyRoots, semitonesBetween } from "../chordpro";
-import { abcKeyRoot, abcTitle, abcVoices, partName, soloVoice, stripLyrics, titlesMatch } from "../abc";
+import { abcKeyRoot, abcTitle, abcVoices, partNames, soloVoice, stripLyrics, titlesMatch } from "../abc";
 import { useSong } from "../useSong";
 import { usePageMeta } from "../seo";
 import { useI18n } from "../i18n";
@@ -30,6 +30,7 @@ export const SheetMusic: React.FC = () => {
   }, [song]);
 
   const voices = useMemo(() => abcVoices(abc), [abc]);
+  const names = useMemo(() => partNames(abc), [abc]);
   const borrowedTune = useMemo(() => !!song && !!abc && !titlesMatch(song.title, abcTitle(abc)), [song, abc]);
 
   // transpose relative to the score's own K: — what's engraved must match what's selected
@@ -80,7 +81,7 @@ export const SheetMusic: React.FC = () => {
           <label>{t("Part")}{" "}
             <select value={part} onChange={e => setPart(e.target.value)} data-testid="sheet-part">
               <option value="">{t("All parts")}</option>
-              {voices.map((v, i) => <option key={v} value={v}>{t(partName(i, voices.length))}</option>)}
+              {voices.map((v, i) => <option key={v} value={v}>{t(names[i])}</option>)}
             </select>
           </label>
         )}

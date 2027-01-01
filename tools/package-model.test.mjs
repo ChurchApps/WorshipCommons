@@ -17,6 +17,7 @@ test("Lead worship folds an unlabelled timing block into the labelled stanza bef
   assert.deepEqual(foldUnlabelled([st("", "a"), st("", "b")]), [st("", "a"), st("", "b")]);
 });
 import { passageQueries } from "../src/bible.ts";
+import { partNames, soloVoice } from "../src/abc.ts";
 
 test("PD permits everything with no conditions", () => {
   const m = matrixForLicense("PD");
@@ -281,4 +282,13 @@ test("key pickers keep the key in use under its own spelling", () => {
   // a published key saved under its other name stays in the published group
   assert.deepEqual(keyChoices({ songKey: "C#m" }, "Dbm").published, ["Dbm"]);
   assert.equal(all(keyChoices({ songKey: "Abm" }, "Abm")).length, 12);
+});
+
+test("a score's own staff names label its parts; an unnamed hymn score is named by position", () => {
+  const drawn = 'X:1\nT:My Song\nK:G\nV:1 treble nm="Voice" snm="V."\nV:2 treble nm="Piano"\nV:3 bass\n[V:1] G4|\nw: la|\n[V:2] B4|\n[V:3] G,4|\n';
+  assert.deepEqual(partNames(drawn), ["Voice", "Piano", "Piano 2"]);
+  const alone = soloVoice(drawn, "1");
+  assert.match(alone, /\[V:1\] G4\|\nw: la\|/);
+  assert.ok(!/\[V:[23]\]|nm="Piano"/.test(alone));
+  assert.deepEqual(partNames("X:1\nK:G\nV: 1 clef=treble\nV: 2 clef=treble\nV: 3 clef=bass\nV: 4 clef=bass\n"), ["Soprano", "Alto", "Tenor", "Bass"]);
 });
